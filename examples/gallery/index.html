@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagram Studio Gallery</title>
+  <style>
+    @font-face { font-family: "Hanken Grotesk"; src: url("../../assets/fonts/HankenGrotesk.ttf") format("truetype"); font-weight: 100 900; }
+    :root { color-scheme: light; font-family: "Hanken Grotesk", Inter, system-ui, sans-serif; color: #111110; background: #FFFFFF; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #111110; text-underline-offset: 3px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #111110; outline-offset: 3px; }
+    .hero { background: #FFFFFF; color: #111110; border-top: 6px solid #111110; border-bottom: 1px solid #111110; }
+    .wrap { width: min(100% - 48px, 1300px); margin-inline: auto; }
+    .hero .wrap { padding-block: clamp(32px, 6vw, 76px); }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.04; letter-spacing: -.035em; }
+    h1 span { background: linear-gradient(transparent 62%, #FFE600 62%, #FFE600 90%, transparent 90%); }
+    .hero p { margin: 14px 0 0; color: #55554F; max-width: 650px; line-height: 1.55; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; padding-block: 20px 14px; }
+    [hidden] { display: none !important; }
+    .icon-catalog { background: #E4E4E0; border: 0; border-radius: 0; margin-top: 20px; padding: 12px 16px; }
+    .icon-catalog summary { color: #111110; font-size: .92rem; font-weight: 700; cursor: pointer; }
+    .icon-catalog ul { list-style: none; padding: 0; margin-bottom: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+    .icon-catalog li { display: flex; align-items: center; gap: 10px; font-size: .85rem; }
+    .icon-catalog code { display: block; color: #55554F; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filters button, .dialog-close { color: #111110; background: white; border: 1.25px solid #111110; border-radius: 0; padding: 7px 12px; }
+    .filters button[aria-pressed="true"] { background: #111110; border-color: #111110; color: white; }
+    .search { display: flex; align-items: center; gap: 9px; font-size: .875rem; font-weight: 650; }
+    input { padding: 8px 11px; max-width: 100%; min-width: 0; border: 1.25px solid #111110; border-radius: 0; color: #111110; }
+    #matches { margin: 0 0 16px; color: #55554F; font-size: .875rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr)); gap: 18px; padding-bottom: 40px; }
+    .card { display: flex; flex-direction: column; min-width: 0; background: white; border: 1.25px solid #111110; border-radius: 0; overflow: hidden; }
+    .card[hidden] { display: none; }
+    .preview { display: grid; place-items: center; min-width: 0; height: clamp(158px, 18vw, 240px); padding: 10px; background: #E4E4E0; }
+    .preview:focus-visible { outline-offset: -4px; }
+    .preview img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+    .details { display: flex; flex: 1; flex-direction: column; padding: 16px 18px; }
+    .details h2 { margin: 0 0 6px; font-size: 1.19rem; letter-spacing: -.02em; }
+    .details p { margin: 0 0 12px; color: #55554F; font-size: .91rem; line-height: 1.45; }
+    .details .category { margin-bottom: 5px; font-size: .72rem; font-weight: 700; color: #55554F; text-transform: uppercase; letter-spacing: .06em; }
+    .details nav { display: flex; gap: 15px; margin-top: auto; font-size: .85rem; font-weight: 700; }
+    dialog { width: min(1200px, calc(100% - 24px)); max-height: calc(100% - 24px); max-width: none; padding: 0; border: 0; border-radius: 0; color: #111110; }
+    dialog::backdrop { background: #111110c7; }
+    .dialog-header { position: sticky; top: 0; display: flex; gap: 14px; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 10px 16px; background: white; border-bottom: 1px solid #111110; }
+    .dialog-header h2 { margin: 0; font-size: 1.12rem; }
+    .dialog-content { overflow: auto; background: #E4E4E0; }
+    #large-preview { display: block; width: 100%; height: auto; }
+    @media (max-width: 520px) { .wrap { width: calc(100% - 28px); } .search { width: 100%; } .search input { flex: 1; } }
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="wrap">
+    <h1>Diagram Studio <span>Gallery</span></h1>
+    <p>Explore C4 architecture views and document-ready examples for systems, processes and data. Select a preview to enlarge it, or download it as PNG, PDF, theme-aware SVG or an editable draw.io file.</p>
+  </div></header>
+  <main class="wrap">
+    <details class="icon-catalog"><summary>Bundled cloud icons</summary><ul>
+<li><img class="asset-icon" alt="" width="24" height="24" style="object-fit:contain" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KCTxwYXRoIGZpbGw9IiMyNTJmM2UiIGQ9Ik0zNi4zNzkgNTMuNjRjMCAxLjU2LjE2OCAyLjgyNS40NjUgMy43NS4zMzYuOTI2Ljc1OCAxLjkzOCAxLjM0NyAzLjAzMi4yMDcuMzM2LjI5My42NzIuMjkzLjk2OSAwIC40MTgtLjI1NC44NC0uOCAxLjI2MWwtMi42NTMgMS43N2MtLjM3OS4yNS0uNzU4LjM3OS0xLjA5My4zNzktLjQyMiAwLS44NDQtLjIxMS0xLjI2Ni0uNTlhMTMuMjggMTMuMjggMCAwIDEtMS41MTYtMS45OCAzNC4xNTMgMzQuMTUzIDAgMCAxLTEuMzA0LTIuNDg1Yy0zLjI4MiAzLjg3NS03LjQxIDUuODEzLTEyLjM4IDUuODEzLTMuNTM1IDAtNi4zNTUtMS4wMTItOC40MjEtMy4wMzItMi4wNjMtMi4wMjMtMy4xMTQtNC43MTgtMy4xMTQtOC4wODYgMC0zLjU3OCAxLjI2Mi02LjQ4NCAzLjgzMy04LjY3MSAyLjU2Ni0yLjE5MiA1Ljk3Ni0zLjI4NiAxMC4zMTYtMy4yODYgMS40MyAwIDIuOTAyLjEyNSA0LjQ2LjMzNiAxLjU2LjIxMSAzLjE2MS41NDcgNC44NDUuOTI2di0zLjA3NGMwLTMuMi0uNjc2LTUuNDMtMS45OC02LjczNEMyNi4wNjEgMzIuNjMzIDIzLjc4OCAzMiAyMC41NDYgMzJjLTEuNDczIDAtMi45ODguMTY4LTQuNTQ3LjU0N2EzMy40MTYgMzMuNDE2IDAgMCAwLTQuNTQ3IDEuNDMzYy0uNjc2LjI5My0xLjE4LjQ2MS0xLjQ3My41NDctLjI5Ni4wODItLjUwNy4xMjUtLjY3NS4xMjUtLjU5IDAtLjg4My0uNDIyLS44ODMtMS4zMDR2LTIuMDYzYzAtLjY3Ni4wODItMS4xOC4yOTMtMS40NzYuMjEtLjI5My41OS0uNTg2IDEuMTgtLjg4MyAxLjQ3Mi0uNzU4IDMuMjQyLTEuMzkgNS4zMDQtMS44OTUgMi4wNjMtLjU0NyA0LjI1NC0uOCA2LjU3LS44IDUuMDA4IDAgOC42NzIgMS4xMzYgMTEuMDMyIDMuNDEgMi4zMTYgMi4yNzMgMy40OTIgNS43MjYgMy40OTIgMTAuMzU5djEzLjY0Wm0tMTcuMDk0IDYuNDAzYzEuMzg3IDAgMi44Mi0uMjU0IDQuMzM2LS43NTggMS41MTYtLjUwOCAyLjg2My0xLjQzMyA0LTIuNjk1LjY3Mi0uOCAxLjE4LTEuNjg0IDEuNDMtMi42OTUuMjU0LTEuMDEyLjQyMi0yLjIzLjQyMi0zLjY2NXYtMS43NjVhMzQuNDAxIDM0LjQwMSAwIDAgMC0zLjg3MS0uNzE5IDMxLjgxNiAzMS44MTYgMCAwIDAtMy45NjEtLjI1Yy0yLjgyIDAtNC44ODMuNTQ3LTYuMjc0IDEuNjg0LTEuMzg3IDEuMTM2LTIuMDYyIDIuNzM0LTIuMDYyIDQuODQgMCAxLjk4LjUwNCAzLjQ1MyAxLjU1OCA0LjQ2NCAxLjAxMiAxLjA1MSAyLjQ4NSAxLjU1OSA0LjQyMiAxLjU1OVptMzMuODA5IDQuNTQ3Yy0uNzU4IDAtMS4yNjItLjEyNS0xLjU5OC0uNDIyLS4zNC0uMjU0LS42MzMtLjg0LS44ODctMS42NEw0MC43MTUgMjkuOThjLS4yNS0uODQzLS4zOC0xLjM5LS4zOC0xLjY4NyAwLS42NzIuMzM3LTEuMDUgMS4wMTMtMS4wNWg0LjEyNWMuOCAwIDEuMzQ3LjEyNCAxLjY0NC40MjEuMzM2LjI1LjU5Ljg0Ljg0IDEuNjRsNy4wNzQgMjcuODc2IDYuNTctMjcuODc1Yy4yMDgtLjg0LjQ2Mi0xLjM5Ljc5Ny0xLjY0LjM0LS4yNTUuOTMtLjQyMyAxLjY4OC0uNDIzaDMuMzY3Yy44IDAgMS4zNDguMTI1IDEuNjg0LjQyMi4zMzYuMjUuNjMzLjg0LjggMS42NGw2LjY1MyAyOC4yMTIgNy4yODUtMjguMjExYy4yNS0uODQuNTQ3LTEuMzkuODQtMS42NC4zMzYtLjI1NS44ODctLjQyMyAxLjY0NC0uNDIzaDMuOTE0Yy42NzYgMCAxLjA1NS4zMzYgMS4wNTUgMS4wNTEgMCAuMjEtLjA0My40MjItLjA4Ni42NzYtLjA0My4yNTQtLjEyNS41OS0uMjkzIDEuMDVMODAuODAxIDYyLjU3Yy0uMjU0Ljg0LS41NDcgMS4zODctLjg4NyAxLjY0LS4zMzYuMjU1LS44ODMuNDIzLTEuNTk4LjQyM2gtMy42MmMtLjgwMSAwLTEuMzQ4LS4xMy0xLjY4NC0uNDIyLS4zNC0uMjk3LS42MzMtLjg0NC0uODAxLTEuNjg0bC02LjUyNy0yNy4xNi02LjQ4NSAyNy4xMTdjLS4yMS44NDQtLjQ2IDEuMzkxLS44IDEuNjg0LS4zMzcuMjk3LS45MjYuNDIyLTEuNjg0LjQyMlptNTQuMTA1IDEuMTM3Yy0yLjE4NyAwLTQuMzc5LS4yNTQtNi40ODQtLjc1OC0yLjEwNi0uNTA0LTMuNzQ2LTEuMDU1LTQuODQtMS42ODQtLjY3Ni0uMzc5LTEuMTM3LS44LTEuMzA1LTEuMThhMi45MTkgMi45MTkgMCAwIDEtLjI1NC0xLjE4di0yLjE0OGMwLS44ODIuMzM2LTEuMzA0Ljk3LTEuMzA0LjI1IDAgLjUwMy4wNDMuNzU3LjEyOS4yNS4wODIuNjI5LjI1IDEuMDUuNDE4YTIzLjEwMiAyMy4xMDIgMCAwIDAgNC42MzQgMS40NzZjMS42ODMuMzM2IDMuMzI0LjUwNCA1LjAxMS41MDQgMi42NTMgMCA0LjcxNS0uNDY1IDYuMTQ1LTEuMzkgMS40MzMtLjkyNiAyLjE5MS0yLjI3NCAyLjE5MS00IDAtMS4xOC0uMzc5LTIuMTQ1LTEuMTM2LTIuOTQ2LS43NTgtLjgtMi4xOTItMS41MTYtNC4yNTQtMi4xOTFsLTYuMTA2LTEuODk1Yy0zLjA3NC0uOTY5LTUuMzQ4LTIuMzk4LTYuNzM0LTQuMjkzLTEuMzktMS44NTUtMi4xMDYtMy45MTgtMi4xMDYtNi4xMDUgMC0xLjc3LjM4LTMuMzI4IDEuMTM3LTQuNjc2YTEwLjgyOSAxMC44MjkgMCAwIDEgMy4wMzEtMy40NTNjMS4yNjItLjk2NSAyLjY5Ni0xLjY4NCA0LjM4LTIuMTg4IDEuNjgzLS41MDQgMy40NTItLjcxNSA1LjMwNC0uNzE1LjkyNiAwIDEuODk0LjA0MyAyLjgyLjE2OC45NjkuMTI1IDEuODUyLjI5MyAyLjczOC40NjEuODQuMjExIDEuNjQxLjQyMiAyLjM5OS42NzYuNzU4LjI1NCAxLjM0OC41MDQgMS43Ny43NTguNTkuMzM2IDEuMDExLjY3MiAxLjI2MSAxLjA1LjI1NC4zNC4zNzkuODAyLjM3OSAxLjM5MXYxLjk4YzAgLjg4NC0uMzM2IDEuMzQ4LS45NjkgMS4zNDgtLjMzNiAwLS44ODMtLjE3MS0xLjU5Ny0uNTA3LTIuNDAzLTEuMDk0LTUuMDk4LTEuNjQxLTguMDg2LTEuNjQxLTIuMzk5IDAtNC4yOTMuMzc5LTUuNTk4IDEuMTgtMS4zMDkuNzk3LTEuOTggMi4wMi0xLjk4IDMuNzQ2IDAgMS4xOC40MjEgMi4xOTEgMS4yNjEgMi45ODguODQ0LjggMi40MDMgMS42MDIgNC42MzMgMi4zMTZsNS45OCAxLjg5NWMzLjAzMi45NjkgNS4yMiAyLjMxNiA2LjUyNCA0LjA0MyAxLjMwNSAxLjcyNyAxLjkzOCAzLjcwNyAxLjkzOCA1Ljg5NSAwIDEuODEyLS4zOCAzLjQ1My0xLjA5NCA0Ljg4Mi0uNzU4IDEuNDM0LTEuNzcgMi42OTYtMy4wNzQgMy43MDctMS4zMDUgMS4wNTEtMi44NjQgMS44MDktNC42NzIgMi4zNi0xLjg5NS41ODYtMy44NzUuODgzLTYuMDI0Ljg4M1ptMCAwIi8+Cgk8cGF0aCBmaWxsPSIjZjkwIiBkPSJNMTE4IDczLjM0OGMtNC40MzIuMDYzLTkuNjY0IDEuMDUyLTEzLjYyMSAzLjgzMi0xLjIyMy44ODMtMS4wMTIgMi4wNjIuMzM2IDEuODk0IDQuNTA4LS41NDcgMTQuNDQtMS43MjYgMTYuMjEuNTQ3IDEuNzcgMi4yMy0xLjk3NiAxMS42Mi0zLjY2MyAxNS43OS0uNTA0IDEuMjYuNTkgMS43NjkgMS43MjYuOCA3LjQxLTYuMjMxIDkuMzQ4LTE5LjI0MiA3LjgzMi0yMS4xMzctLjc1Ny0uOTI1LTQuMzg4LTEuNzktOC44Mi0xLjcyNnpNMS42MyA3NS44NTljLS45MjcuMTE2LTEuMzQ3IDEuMjM2LS4zNjggMi4xMjEgMTYuNTA4IDE0LjkwMiAzOC4zNTkgMjMuODcyIDYyLjYxMyAyMy44NzIgMTcuMzA1IDAgMzcuNDMtNS40MyA1MS4yODEtMTUuNjYgMi4yNzMtMS42ODguMjk3LTQuMjU0LTIuMDItMy4yMDQtMTUuNTM0IDYuNTctMzIuNDIxIDkuNzctNDcuNzg4IDkuNzctMjIuNzc4IDAtNDQuOC02LjI3My02Mi42NTMtMTYuNjMzLS4zOS0uMjMxLS43NTUtLjMwNC0xLjA2NC0uMjY2eiIvPgo8L3N2Zz4="><span>Amazon Web Services<code>logo-aws</code></span></li>
+<li><img class="asset-icon" alt="" width="24" height="24" style="object-fit:contain" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImF6dXJlLW9yaWdpbmFsLWEiIHgxPSI2MC45MTkiIHkxPSI5LjYwMiIgeDI9IjE4LjY2NyIgeTI9IjEzNC40MjMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjMTE0QThCIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDY2OUJDIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImF6dXJlLW9yaWdpbmFsLWIiIHgxPSI3NC4xMTciIHkxPSI2Ny43NzIiIHgyPSI2NC4zNDQiIHkyPSI3MS4wNzYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLW9wYWNpdHk9Ii4zIi8+PHN0b3Agb2Zmc2V0PSIuMDcxIiBzdG9wLW9wYWNpdHk9Ii4yIi8+PHN0b3Agb2Zmc2V0PSIuMzIxIiBzdG9wLW9wYWNpdHk9Ii4xIi8+PHN0b3Agb2Zmc2V0PSIuNjIzIiBzdG9wLW9wYWNpdHk9Ii4wNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImF6dXJlLW9yaWdpbmFsLWMiIHgxPSI2OC43NDIiIHkxPSI1Ljk2MSIgeDI9IjExNS4xMjIiIHkyPSIxMjkuNTI1IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agc3RvcC1jb2xvcj0iIzNDQ0JGNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzI4OTJERiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik00Ni4wOS4wMDJoNDAuNjg1TDQ0LjU0MSAxMjUuMTM3YTYuNDg1IDYuNDg1IDAgMDEtNi4xNDYgNC40MTNINi43MzNhNi40ODIgNi40ODIgMCAwMS01LjI2Mi0yLjY5OSA2LjQ3NCA2LjQ3NCAwIDAxLS44NzYtNS44NDhMMzkuOTQ0IDQuNDE0QTYuNDg4IDYuNDg4IDAgMDE0Ni4wOSAweiIgZmlsbD0idXJsKCNhenVyZS1vcmlnaW5hbC1hKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLjU4NyA0LjQ2OCkgc2NhbGUoLjkxOTA0KSIvPjxwYXRoIGQ9Ik05Ny4yOCA4MS42MDdIMzcuOTg3YTIuNzQzIDIuNzQzIDAgMDAtMS44NzQgNC43NTFsMzguMSAzNS41NjJhNS45OTEgNS45OTEgMCAwMDQuMDg3IDEuNjFoMzMuNTc0eiIgZmlsbD0iIzAwNzhkNCIvPjxwYXRoIGQ9Ik00Ni4wOS4wMDJBNi40MzQgNi40MzQgMCAwMDM5LjkzIDQuNUwuNjQ0IDEyMC44OTdhNi40NjkgNi40NjkgMCAwMDYuMTA2IDguNjUzaDMyLjQ4YTYuOTQyIDYuOTQyIDAgMDA1LjMyOC00LjUzMWw3LjgzNC0yMy4wODkgMjcuOTg1IDI2LjEwMWE2LjYxOCA2LjYxOCAwIDAwNC4xNjUgMS41MTloMzYuMzk2bC0xNS45NjMtNDUuNjE2LTQ2LjUzMy4wMTFMODYuOTIyLjAwMnoiIGZpbGw9InVybCgjYXp1cmUtb3JpZ2luYWwtYikiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC41ODcgNC40NjgpIHNjYWxlKC45MTkwNCkiLz48cGF0aCBkPSJNOTguMDU1IDQuNDA4QTYuNDc2IDYuNDc2IDAgMDA5MS45MTcuMDAySDQ2LjU3NWE2LjQ3OCA2LjQ3OCAwIDAxNi4xMzcgNC40MDZsMzkuMzUgMTE2LjU5NGE2LjQ3NiA2LjQ3NiAwIDAxLTYuMTM3IDguNTVoNDUuMzQ0YTYuNDggNi40OCAwIDAwNi4xMzYtOC41NXoiIGZpbGw9InVybCgjYXp1cmUtb3JpZ2luYWwtYykiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC41ODcgNC40NjgpIHNjYWxlKC45MTkwNCkiLz48L3N2Zz4K"><span>Microsoft Azure<code>logo-azure</code></span></li>
+<li><img class="asset-icon" alt="" width="24" height="24" style="object-fit:contain" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBmaWxsPSIjZWE0NTM1IiBkPSJNODAuNiA0MC4zaC40bC0uMi0uMiAxNC0xNHYtLjNjLTExLjgtMTAuNC0yOC4xLTE0LTQzLjItOS41QzM2LjUgMjAuOCAyNC45IDMyLjggMjAuNyA0OGMuMi0uMS41LS4yLjgtLjIgNS4yLTMuNCAxMS40LTUuNCAxNy45LTUuNCAyLjIgMCA0LjMuMiA2LjQuNi4xLS4xLjItLjEuMy0uMSA5LTkuOSAyNC4yLTExLjEgMzQuNi0yLjZoLS4xeiIvPjxwYXRoIGZpbGw9IiM1NTdlYmYiIGQ9Ik0xMDguMSA0Ny44Yy0yLjMtOC41LTcuMS0xNi4yLTEzLjgtMjIuMUw4MCAzOS45YzYgNC45IDkuNSAxMi4zIDkuMyAyMHYyLjVjMTYuOSAwIDE2LjkgMjUuMiAwIDI1LjJINjMuOXYyMGgtLjFsLjEuMmgyNS40YzE0LjYuMSAyNy41LTkuMyAzMS44LTIzLjEgNC4zLTEzLjgtMS0yOC44LTEzLTM2Ljl6Ii8+PHBhdGggZmlsbD0iIzM2YTg1MiIgZD0iTTM5IDEwNy45aDI2LjNWODcuN0gzOWMtMS45IDAtMy43LS40LTUuNC0xLjFsLTE1LjIgMTQuNnYuMmM2IDQuMyAxMy4yIDYuNiAyMC43IDYuNnoiLz48cGF0aCBmaWxsPSIjZjliYzE1IiBkPSJNNDAuMiA0MS45Yy0xNC45LjEtMjguMSA5LjMtMzIuOSAyMi44LTQuOCAxMy42IDAgMjguNSAxMS44IDM3LjNsMTUuNi0xNC45Yy04LjYtMy43LTEwLjYtMTQuNS00LTIwLjggNi42LTYuNCAxNy44LTQuNCAyMS43IDMuOEw2OCA1NS4yQzYxLjQgNDYuOSA1MS4xIDQyIDQwLjIgNDIuMXoiLz48L3N2Zz4="><span>Google Cloud<code>logo-google-cloud</code></span></li>
+<li><img class="asset-icon" alt="" width="24" height="24" style="object-fit:contain" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iNjRweCIgaGVpZ2h0PSI2NHB4IiB2aWV3Qm94PSIwIDAgNjQgNjQiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiAgICA8dGl0bGU+SWNvbi1BcmNoaXRlY3R1cmUvNDgvQXJjaF9BbWF6b24tRWxhc3RpYy1Db250YWluZXItU2VydmljZV80ODwvdGl0bGU+CiAgICA8ZyBpZD0iSWNvbi1BcmNoaXRlY3R1cmUvNDgvQXJjaF9BbWF6b24tRWxhc3RpYy1Db250YWluZXItU2VydmljZV80OCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgICAgICAgPGcgaWQ9Ikljb24tQXJjaGl0ZWN0dXJlLUJHLzQ4L0NvbXB1dGUiIGZpbGw9IiNFRDcxMDAiPgogICAgICAgICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiPjwvcmVjdD4KICAgICAgICA8L2c+CiAgICAgICAgPHBhdGggZD0iTTUwLDM2LjM4MjI0NjYgTDQ0LDMzLjM4MjI4ODUgTDQ0LDI1LjAwMDQwNTggQzQ0LDI0LjYzNzQxMDkgNDMuODAzLDI0LjMwMjQxNTYgNDMuNDg1LDI0LjEyNjQxODEgTDM1LDE5LjQxMjQ4NCBMMzUsMTIuNzQ5NTc3MyBMNTAsMjEuNTcyNDUzOCBMNTAsMzYuMzgyMjQ2NiBaIE01MS41MDcsMjAuMTM4NDczOSBMMzQuNTA3LDEwLjEzODYxMzggQzM0LjE5OSw5Ljk1NzYxNjM3IDMzLjgxNSw5Ljk1NDYxNjQxIDMzLjUwNCwxMC4xMzI2MTM5IEMzMy4xOTIsMTAuMzEwNjExNCAzMywxMC42NDE2MDY4IDMzLDExLjAwMDYwMTggTDMzLDIwLjAwMDQ3NTggQzMzLDIwLjM2MzQ3MDcgMzMuMTk3LDIwLjY5ODQ2NjEgMzMuNTE1LDIwLjg3NDQ2MzYgTDQyLDI1LjU4ODM5NzYgTDQyLDM0LjAwMDI3OTkgQzQyLDM0LjM3OTI3NDYgNDIuMjE0LDM0LjcyNTI2OTcgNDIuNTUzLDM0Ljg5NTI2NzQgTDUwLjU1MywzOC44OTUyMTE0IEM1MC42OTQsMzguOTY1MjEwNCA1MC44NDcsMzkuMDAwMjA5OSA1MSwzOS4wMDAyMDk5IEM1MS4xODMsMzkuMDAwMjA5OSA1MS4zNjUsMzguOTUwMjEwNiA1MS41MjUsMzguODUxMjEyIEM1MS44MiwzOC42NjgyMTQ2IDUyLDM4LjM0NzIxOTEgNTIsMzguMDAwMjIzOSBMNTIsMjEuMDAwNDYxOCBDNTIsMjAuNjQ2NDY2OCA1MS44MTIsMjAuMzE4NDcxNCA1MS41MDcsMjAuMTM4NDczOSBMNTEuNTA3LDIwLjEzODQ3MzkgWiBNMzIsNTEuODI4MDMwNCBMMTUsNDEuNDM5MTc1OCBMMTUsMjEuNTU0NDU0MSBMMjksMTIuODA0NTc2NSBMMjksMTkuNDQ2NDgzNiBMMjEuNDcsMjQuMTUyNDE3NyBDMjEuMTc4LDI0LjMzNTQxNTIgMjEsMjQuNjU1NDEwNyAyMSwyNS4wMDA0MDU4IEwyMSwzOC4wMDAyMjM5IEMyMSwzOC4zNTEyMTkgMjEuMTg1LDM4LjY3NzIxNDQgMjEuNDg1LDM4Ljg1NzIxMTkgTDMxLjQ4NSw0NC44NTcxMjggQzMxLjc4OSw0NS4wNDAxMjU0IDMyLjE2Nyw0NS4wNDgxMjUzIDMyLjQ3OSw0NC44NzgxMjc3IEw0Mi45ODgsMzkuMTQ2MjA3OSBMNDguMDM1LDQyLjAyOTE2NzUgTDMyLDUxLjgyODAzMDQgWiBNNTAuNDk2LDQxLjEzMjE4MDEgTDQzLjQ5NiwzNy4xMzIyMzYxIEM0My4xOTQsMzYuOTU5MjM4NSA0Mi44MjUsMzYuOTU2MjM4NSA0Mi41MjEsMzcuMTIyMjM2MiBMMzIuMDIzLDQyLjg0ODE1NjEgTDIzLDM3LjQzNDIzMTggTDIzLDI1LjU1NDM5ODEgTDMwLjUzLDIwLjg0ODQ2NCBDMzAuODIyLDIwLjY2NTQ2NjUgMzEsMjAuMzQ1NDcxIDMxLDIwLjAwMDQ3NTggTDMxLDExLjAwMDYwMTggQzMxLDEwLjYzNjYwNjkgMzAuODAzLDEwLjMwMjYxMTUgMzAuNDg0LDEwLjEyNTYxNCBDMzAuMTY4LDkuOTQ4NjE2NSAyOS43NzgsOS45NTk2MTYzNCAyOS40NywxMC4xNTI2MTM2IEwxMy40NywyMC4xNTI0NzM3IEMxMy4xNzgsMjAuMzM1NDcxMSAxMywyMC42NTU0NjY3IDEzLDIxLjAwMDQ2MTggTDEzLDQyLjAwMDE2NzkgQzEzLDQyLjM0ODE2MzEgMTMuMTgyLDQyLjY3MTE1ODUgMTMuNDc5LDQyLjg1NDE1NiBMMzEuNDc5LDUzLjg1NDAwMiBDMzEuNjM5LDUzLjk1MTAwMDcgMzEuODE5LDU0IDMyLDU0IEMzMi4xODEsNTQgMzIuMzYxLDUzLjk1MTAwMDcgMzIuNTIxLDUzLjg1NDAwMiBMNTAuNTIxLDQyLjg1NDE1NiBDNTAuODIzLDQyLjY2OTE1ODYgNTEuMDA1LDQyLjMzOTE2MzIgNTEuMDAwMTAwNCw0MS45ODUxNjgxIEM1MC45OTUsNDEuNjMyMTczMSA1MC44MDMsNDEuMzA3MTc3NiA1MC40OTYsNDEuMTMyMTgwMSBMNTAuNDk2LDQxLjEzMjE4MDEgWiIgaWQ9IkFtYXpvbi1FbGFzdGljLUNvbnRhaW5lci1TZXJ2aWNlX0ljb25fNDhfU3F1aWQiIGZpbGw9IiNGRkZGRkYiPjwvcGF0aD4KICAgIDwvZz4KPC9zdmc+"><span>Amazon Elastic Container Service<code>aws-ecs</code></span></li>
+<li><img class="asset-icon" alt="" width="24" height="24" style="object-fit:contain" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iNjRweCIgaGVpZ2h0PSI2NHB4IiB2aWV3Qm94PSIwIDAgNjQgNjQiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiAgICA8dGl0bGU+SWNvbi1BcmNoaXRlY3R1cmUvNDgvQXJjaF9BbWF6b24tUkRTXzQ4PC90aXRsZT4KICAgIDxnIGlkPSJJY29uLUFyY2hpdGVjdHVyZS80OC9BcmNoX0FtYXpvbi1SRFNfNDgiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPgogICAgICAgIDxnIGlkPSJJY29uLUFyY2hpdGVjdHVyZS1CRy80OC9EYXRhYmFzZSIgZmlsbD0iI0M5MjVEMSI+CiAgICAgICAgICAgIDxyZWN0IGlkPSJSZWN0YW5nbGUiIHg9IjAiIHk9IjAiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PC9yZWN0PgogICAgICAgIDwvZz4KICAgICAgICA8cGF0aCBkPSJNNTQsMTEgTDU0LDE5IEw1MiwxOSBMNTIsMTMuNDE0IEw0NS43MDcsMTkuNzA3IEw0NC4yOTMsMTguMjkzIEw1MC41ODYsMTIgTDQ1LjEyNSwxMiBMNDUuMTI1LDEwIEw1MywxMCBDNTMuNTUzLDEwIDU0LDEwLjQ0OCA1NCwxMSBMNTQsMTEgWiBNMTIsMTguODc1IEwxMCwxOC44NzUgTDEwLDExIEMxMCwxMC40NDggMTAuNDQ3LDEwIDExLDEwIEwxOSwxMCBMMTksMTIgTDEzLjQxNCwxMiBMMTkuNzA3LDE4LjI5MyBMMTguMjkzLDE5LjcwNyBMMTIsMTMuNDE0IEwxMiwxOC44NzUgWiBNMTkuNzA3LDQ1LjcwNyBMMTMuNDE0LDUyIEwxOC44NzUsNTIgTDE4Ljg3NSw1NCBMMTEsNTQgQzEwLjQ0Nyw1NCAxMCw1My41NTIgMTAsNTMgTDEwLDQ1IEwxMiw0NSBMMTIsNTAuNTg2IEwxOC4yOTMsNDQuMjkzIEwxOS43MDcsNDUuNzA3IFogTTUxLjUsMzEuNzgxIEM1MS41LDI5LjM1MiA0OC42MzQsMjYuOTMyIDQzLjgzMywyNS4zMDcgTDQ0LjQ3NCwyMy40MTMgQzUwLjIxLDI1LjM1NCA1My41LDI4LjQwNCA1My41LDMxLjc4MSBDNTMuNSwzNS4xNTggNTAuMjEsMzguMjA4IDQ0LjQ3NCw0MC4xNSBMNDMuODMzLDM4LjI1NSBDNDguNjM0LDM2LjYzMSA1MS41LDM0LjIxIDUxLjUsMzEuNzgxIEw1MS41LDMxLjc4MSBaIE0xMi41NDMsMzEuNzgxIEMxMi41NDMsMzQuMTA1IDE1LjIyNCwzNi40NiAxOS43MTUsMzguMDgxIEwxOS4wMzUsMzkuOTYxIEMxMy42MzksMzguMDE0IDEwLjU0MywzNS4wMzMgMTAuNTQzLDMxLjc4MSBDMTAuNTQzLDI4LjUzIDEzLjYzOSwyNS41NDggMTkuMDM1LDIzLjYwMSBMMTkuNzE1LDI1LjQ4MiBDMTUuMjI0LDI3LjEwMyAxMi41NDMsMjkuNDU4IDEyLjU0MywzMS43ODEgTDEyLjU0MywzMS43ODEgWiBNNTIsNDUuMTI1IEw1NCw0NS4xMjUgTDU0LDUzIEM1NCw1My41NTIgNTMuNTUzLDU0IDUzLDU0IEw0NSw1NCBMNDUsNTIgTDUwLjU4Niw1MiBMNDQuMjkzLDQ1LjcwNyBMNDUuNzA3LDQ0LjI5MyBMNTIsNTAuNTg2IEw1Miw0NS4xMjUgWiBNMzIuMDIyLDMxLjQwMiBDMjYuOTk5LDMxLjQwMiAyNC4xMjYsMzAuMDU5IDI0LDI5LjQ4MyBMMjQsMjYuMjU3IEMyNi4xNTksMjcuMjY2IDI5LjYwOSwyNy41OTMgMzIsMjcuNTkzIEMzNC4zOTEsMjcuNTkzIDM3Ljg0MSwyNy4yNjYgNDAsMjYuMjU3IEw0MCwyOS40ODMgQzM5Ljg5NCwzMC4wNTcgMzcuMDUxLDMxLjQwMiAzMi4wMjIsMzEuNDAyIEwzMi4wMjIsMzEuNDAyIFogTTMyLjAyMiwzNy4xMyBDMjYuOTk5LDM3LjEzIDI0LjEyNiwzNS43ODYgMjQsMzUuMjEgTDI0LDMxLjk1NiBDMjUuOTUzLDMyLjkzNyAyOS4wNTUsMzMuNDAyIDMyLjAyMiwzMy40MDIgQzM0Ljk3MywzMy40MDIgMzguMDU1LDMyLjkzOCA0MCwzMS45NiBMNDAsMzUuMjEgQzM5Ljg5NCwzNS43ODUgMzcuMDUyLDM3LjEzIDMyLjAyMiwzNy4xMyBMMzIuMDIyLDM3LjEzIFogTTMyLDQyLjI2OCBDMjYuOTUsNDIuMjY4IDI0LjEwNCw0MC45MTcgMjQsNDAuMzQ2IEwyNCwzNy42ODMgQzI1Ljk1MywzOC42NjUgMjkuMDU1LDM5LjEzIDMyLjAyMiwzOS4xMyBDMzQuOTczLDM5LjEzIDM4LjA1NSwzOC42NjYgNDAsMzcuNjg3IEw0MCw0MC4zNDIgQzM5Ljg5Niw0MC45MTcgMzcuMDUsNDIuMjY4IDMyLDQyLjI2OCBMMzIsNDIuMjY4IFogTTMyLDIyLjE5MyBDMzYuOTcxLDIyLjE5MyAzOS42NDIsMjMuMzcgMzkuOTgyLDIzLjg5NCBDMzkuNjQyLDI0LjQxNyAzNi45NzEsMjUuNTkzIDMyLDI1LjU5MyBDMjYuOTA5LDI1LjU5MyAyNC4yMzMsMjQuMzYxIDI0LDIzLjk0OSBMMjQsMjMuOTMgQzI0LjIzMywyMy40MjYgMjYuOTA5LDIyLjE5MyAzMiwyMi4xOTMgTDMyLDIyLjE5MyBaIE0zMiwyMC4xOTMgQzI4LjI4NiwyMC4xOTMgMjIsMjAuOTczIDIyLDIzLjg5NCBMMjIsNDAuMzQ2IEMyMiw0My4wNDEgMjcuMTg0LDQ0LjI2OCAzMiw0NC4yNjggQzM2LjgxNiw0NC4yNjggNDIsNDMuMDQxIDQyLDQwLjM0NiBMNDIsMjMuODk0IEM0MiwyMC45NzMgMzUuNzE0LDIwLjE5MyAzMiwyMC4xOTMgTDMyLDIwLjE5MyBaIiBpZD0iQW1hem9uLVJEU19JY29uXzQ4X1NxdWlkIiBmaWxsPSIjRkZGRkZGIj48L3BhdGg+CiAgICA8L2c+Cjwvc3ZnPg=="><span>Amazon Relational Database Service<code>aws-rds</code></span></li>
+<li><img class="asset-icon" alt="" width="24" height="24" style="object-fit:contain" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iNjRweCIgaGVpZ2h0PSI2NHB4IiB2aWV3Qm94PSIwIDAgNjQgNjQiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiAgICA8dGl0bGU+SWNvbi1BcmNoaXRlY3R1cmUvNDgvQXJjaF9FbGFzdGljLUxvYWQtQmFsYW5jaW5nXzQ4PC90aXRsZT4KICAgIDxnIGlkPSJJY29uLUFyY2hpdGVjdHVyZS80OC9BcmNoX0VsYXN0aWMtTG9hZC1CYWxhbmNpbmdfNDgiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPgogICAgICAgIDxnIGlkPSJJY29uLUFyY2hpdGVjdHVyZS1CRy80OC9OZXR3b3JraW5nLUNvbnRlbnQtRGVsaXZlcnkiIGZpbGw9IiM4QzRGRkYiPgogICAgICAgICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiPjwvcmVjdD4KICAgICAgICA8L2c+CiAgICAgICAgPHBhdGggZD0iTTIzLjUsNDIgQzE3LjcxLDQyIDEzLDM3LjI5IDEzLDMxLjUgQzEzLDI1LjcxIDE3LjcxLDIxIDIzLjUsMjEgQzI5LjI5LDIxIDM0LDI1LjcxIDM0LDMxLjUgQzM0LDM3LjI5IDI5LjI5LDQyIDIzLjUsNDIgTTQ4LDQ4IEM0OCw0OS42NTQgNDYuNjU0LDUxIDQ1LDUxIEM0My4zNDYsNTEgNDIsNDkuNjU0IDQyLDQ4IEM0Miw0Ni4zNDYgNDMuMzQ2LDQ1IDQ1LDQ1IEM0Ni42NTQsNDUgNDgsNDYuMzQ2IDQ4LDQ4IE00NSwxMyBDNDYuNjU0LDEzIDQ4LDE0LjM0NiA0OCwxNiBDNDgsMTcuNjU0IDQ2LjY1NCwxOSA0NSwxOSBDNDMuMzQ2LDE5IDQyLDE3LjY1NCA0MiwxNiBDNDIsMTQuMzQ2IDQzLjM0NiwxMyA0NSwxMyBNNDgsMjkgQzQ5LjY1NCwyOSA1MSwzMC4zNDYgNTEsMzIgQzUxLDMzLjY1NCA0OS42NTQsMzUgNDgsMzUgQzQ2LjM0NiwzNSA0NSwzMy42NTQgNDUsMzIgQzQ1LDMwLjM0NiA0Ni4zNDYsMjkgNDgsMjkgTTM1LjkwMSwzMyBMNDMuMTAyLDMzIEM0My41NjUsMzUuMjc5IDQ1LjU4NiwzNyA0OCwzNyBDNTAuNzU3LDM3IDUzLDM0Ljc1NyA1MywzMiBDNTMsMjkuMjQzIDUwLjc1NywyNyA0OCwyNyBDNDUuNTg2LDI3IDQzLjU2NSwyOC43MjEgNDMuMTAyLDMxIEwzNS45NzUsMzEgQzM1LjkxNiwyOS41NDEgMzUuNjE0LDI4LjE0NiAzNS4wOTYsMjYuODU2IEw0Mi43OTksMjAuNDY3IEM0My40NjYsMjAuNzk3IDQ0LjIwNiwyMSA0NSwyMSBDNDcuNzU3LDIxIDUwLDE4Ljc1NyA1MCwxNiBDNTAsMTMuMjQzIDQ3Ljc1NywxMSA0NSwxMSBDNDIuMjQzLDExIDQwLDEzLjI0MyA0MCwxNiBDNDAsMTcuMjI0IDQwLjQ1OSwxOC4zMzEgNDEuMTkxLDE5LjIwMSBMMzQuMTcyLDI1LjAyNCBDMzEuOTc3LDIxLjQyIDI4LjAyMSwxOSAyMy41LDE5IEMxNi42MDcsMTkgMTEsMjQuNjA3IDExLDMxLjUgQzExLDM4LjM5MyAxNi42MDcsNDQgMjMuNSw0NCBDMjcuNzQzLDQ0IDMxLjQ5Myw0MS44NzEgMzMuNzU0LDM4LjYyOSBMNDEuMTkxLDQ0Ljc5OSBDNDAuNDU5LDQ1LjY2OSA0MCw0Ni43NzYgNDAsNDggQzQwLDUwLjc1NyA0Mi4yNDMsNTMgNDUsNTMgQzQ3Ljc1Nyw1MyA1MCw1MC43NTcgNTAsNDggQzUwLDQ1LjI0MyA0Ny43NTcsNDMgNDUsNDMgQzQ0LjIwNiw0MyA0My40NjYsNDMuMjAzIDQyLjc5OSw0My41MzMgTDM0Ljc3LDM2Ljg3MyBDMzUuMzQ0LDM1LjY3MyAzNS43MzYsMzQuMzczIDM1LjkwMSwzMyIgaWQ9IkVsYXN0aWMtTG9hZC1CYWxhbmNpbmdfSWNvbl80OF9TcXVpZCIgZmlsbD0iI0ZGRkZGRiI+PC9wYXRoPgogICAgPC9nPgo8L3N2Zz4="><span>Elastic Load Balancing<code>aws-elb</code></span></li>
+<li><img class="asset-icon" alt="" width="24" height="24" style="object-fit:contain" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iNjRweCIgaGVpZ2h0PSI2NHB4IiB2aWV3Qm94PSIwIDAgNjQgNjQiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiAgICA8dGl0bGU+SWNvbi1BcmNoaXRlY3R1cmUvNDgvQXJjaF9BbWF6b24tU2ltcGxlLVF1ZXVlLVNlcnZpY2VfNDg8L3RpdGxlPgogICAgPGcgaWQ9Ikljb24tQXJjaGl0ZWN0dXJlLzQ4L0FyY2hfQW1hem9uLVNpbXBsZS1RdWV1ZS1TZXJ2aWNlXzQ4IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIj4KICAgICAgICA8ZyBpZD0iSWNvbi1BcmNoaXRlY3R1cmUtQkcvNDgvQXBwbGljYXRpb24tSW50ZWdyYXRpb24iIGZpbGw9IiNFNzE1N0IiPgogICAgICAgICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiPjwvcmVjdD4KICAgICAgICA8L2c+CiAgICAgICAgPHBhdGggZD0iTTIzLjg0NjUzODQsMzUuNTEzODY5NSBMMjUuODQ2MDM4NSwzMi41NjQ0OTA5IEMyNi4wNzA5ODIzLDMyLjIzMjYxMTcgMjYuMDcxOTgyLDMxLjc5OTk4MzUgMjUuODQ4MDM4LDMxLjQ2ODEwNDQgTDIzLjg0ODUzNzksMjguNDkyMDU3IEwyMi4xODI5NTQzLDI5LjU4MzUwNDggTDIzLjE0MjcxNDMsMzEuMDEyNzU4MyBMMjAuMDE2NDk1OSwzMS4wMTI3NTgzIEwyMC4wMTY0OTU5LDMyLjk4ODIyOTUgTDIzLjE1MTcxMjEsMzIuOTg4MjI5NSBMMjIuMTg0OTUzOCwzNC40MTQ1MTk3IEwyMy44NDY1Mzg0LDM1LjUxMzg2OTUgWiBNNDEuODQzMDM5MiwzNS41MTE4OTQgTDQzLjg0MjUzOTQsMzIuNTQ3Njk5NCBDNDQuMDY2NDgzNCwzMi4yMTU4MjAyIDQ0LjA2NjQ4MzQsMzEuNzg0MTc5OCA0My44NDI1Mzk0LDMxLjQ1MjMwMDYgTDQxLjg0MzAzOTIsMjguNDkwMDgxNSBMNDAuMTc5NDU1MSwyOS41ODU0ODAzIEw0MS4xNDMyMTQyLDMxLjAxMzc0NiBMMzguMDExOTk3LDMxLjAxMzc0NiBMMzguMDExOTk3LDMyLjk4OTIxNzIgTDQxLjE0MjIxNDQsMzIuOTg5MjE3MiBMNDAuMTc5NDU1MSwzNC40MTY0OTUyIEw0MS44NDMwMzkyLDM1LjUxMTg5NCBaIE0yOC40OTQzNzY0LDMyLjAwMDQ5MzkgQzI4LjQ5NDM3NjQsMzMuNDg1MDYwNSAyOC4yNjI0MzQ0LDM0Ljg5NTU0NyAyNy44MjY1NDM0LDM2LjE1MzkyMjEgQzI5LjEzNzIxNTcsMzUuNzE4MzMwNyAzMC41NzU4NTYsMzUuNTAwMDQxMiAzMi4wMTU0OTYxLDM1LjUwMDA0MTIgQzMzLjQ1NDEzNjUsMzUuNTAwMDQxMiAzNC44OTM3NzY2LDM1LjcxODMzMDcgMzYuMjAzNDQ5MSwzNi4xNTM5MjIxIEMzNS43Njg1NTc5LDM0Ljg5NTU0NyAzNS41MzU2MTYxLDMzLjQ4NTA2MDUgMzUuNTM1NjE2MSwzMi4wMDA0OTM5IEMzNS41MzU2MTYxLDMwLjUxNjkxNSAzNS43Njg1NTc5LDI5LjEwNjQyODUgMzYuMjAzNDQ5MSwyNy44NDgwNTMzIEMzMy41ODMxMDQyLDI4LjcyMDIyMzkgMzAuNDQ3ODg4LDI4LjcyMDIyMzkgMjcuODI2NTQzNCwyNy44NDgwNTMzIEMyOC4yNjI0MzQ0LDI5LjEwNjQyODUgMjguNDk0Mzc2NCwzMC41MTY5MTUgMjguNDk0Mzc2NCwzMi4wMDA0OTM5IEwyOC40OTQzNzY0LDMyLjAwMDQ5MzkgWiBNMjQuMzAzNDI0MSwzOS42MTk4ODY0IEMyNC4xMDg0NzI5LDM5LjQyNzI3OCAyNC4wMTA0OTc0LDM5LjE3NDQxNzYgMjQuMDEwNDk3NCwzOC45MjE1NTczIEMyNC4wMTA0OTc0LDM4LjY2ODY5NyAyNC4xMDg0NzI5LDM4LjQxNTgzNjcgMjQuMzAzNDI0MSwzOC4yMjMyMjgyIEMyNS42NzYwODEsMzYuODY3MDY3MiAyNi40OTQ4NzYzLDM0LjU0MDk0OTkgMjYuNDk0ODc2MywzMi4wMDA0OTM5IEMyNi40OTQ4NzYzLDI5LjQ2MTAyNTYgMjUuNjc2MDgxLDI3LjEzNDkwODIgMjQuMzAzNDI0MSwyNS43Nzg3NDcyIEMyNC4xMDg0NzI5LDI1LjU4NjEzODggMjQuMDEwNDk3NCwyNS4zMzMyNzg1IDI0LjAxMDQ5NzQsMjUuMDgwNDE4MSBDMjQuMDEwNDk3NCwyNC44Mjc1NTc4IDI0LjEwODQ3MjksMjQuNTc0Njk3NSAyNC4zMDM0MjQxLDI0LjM4MjA4OTEgQzI0LjY5NDMyNjQsMjMuOTk1ODg0NCAyNS4zMjYxNjg1LDIzLjk5NTg4NDQgMjUuNzE3MDcwNywyNC4zODIwODkxIEMyOC42NTkzMzUyLDI3LjI4ODk5NSAzNS4zNzA2NTczLDI3LjI4ODk5NSAzOC4zMTM5MjE1LDI0LjM4MjA4OTEgQzM4LjcwMzgyNCwyMy45OTU4ODQ0IDM5LjMzNjY2NTgsMjMuOTk1ODg0NCAzOS43Mjc1NjgxLDI0LjM4MjA4OTEgQzM5LjkyMjUxOTQsMjQuNTc0Njk3NSA0MC4wMjA0OTQ5LDI0LjgyNzU1NzggNDAuMDIwNDk0OSwyNS4wODA0MTgxIEM0MC4wMjA0OTQ5LDI1LjMzMzI3ODUgMzkuOTIyNTE5NCwyNS41ODYxMzg4IDM5LjcyNzU2ODEsMjUuNzc4NzQ3MiBDMzguMzU0OTExMywyNy4xMzQ5MDgyIDM3LjUzNTExNjIsMjkuNDYxMDI1NiAzNy41MzUxMTYyLDMyLjAwMDQ5MzkgQzM3LjUzNTExNjIsMzQuNTQwOTQ5OSAzOC4zNTQ5MTEzLDM2Ljg2NzA2NzIgMzkuNzI3NTY4MSwzOC4yMjMyMjgyIEMzOS45MjI1MTk0LDM4LjQxNTgzNjcgNDAuMDIwNDk0OSwzOC42Njg2OTcgNDAuMDIwNDk0OSwzOC45MjE1NTczIEM0MC4wMjA0OTQ5LDM5LjE3NDQxNzYgMzkuOTIyNTE5NCwzOS40MjcyNzggMzkuNzI3NTY4MSwzOS42MTk4ODY0IEMzOS41MzE2MTcxLDM5LjgxMzQ4MjYgMzkuMjc2NjgwOCwzOS45MDkyOTI5IDM5LjAyMDc0NDgsMzkuOTA5MjkyOSBDMzguNzY0ODA4OCwzOS45MDkyOTI5IDM4LjUwODg3MjgsMzkuODEzNDgyNiAzOC4zMTM5MjE1LDM5LjYxOTg4NjQgQzM1LjM3MDY1NzMsMzYuNzEyOTgwNSAyOC42NTkzMzUyLDM2LjcxMjk4MDUgMjUuNzE3MDcwNywzOS42MTk4ODY0IEMyNS4zMjYxNjg1LDQwLjAwNjA5MSAyNC42OTQzMjY0LDQwLjAwNjA5MSAyNC4zMDM0MjQxLDM5LjYxOTg4NjQgTDI0LjMwMzQyNDEsMzkuNjE5ODg2NCBaIE01MS4yNzI2ODE4LDMwLjI2MzA2NjkgQzUwLjgwMTc5OTYsMjkuNzk2ODU1NyA1MC4xNzQ5NTYzLDI5LjU0MTAzMjIgNDkuNTA5MTIyNywyOS41NDEwMzIyIEM0OC44NDMyODkyLDI5LjU0MTAzMjIgNDguMjE2NDQ1OSwyOS43OTY4NTU3IDQ3Ljc0NTU2MzYsMzAuMjYzMDY2OSBDNDcuMjc0NjgxMywzMC43MjgyOTA0IDQ3LjAxNDc0NjMsMzEuMzQ2NjEyOSA0Ny4wMTQ3NDYzLDMyLjAwNDQ0NDggQzQ3LjAxNDc0NjMsMzIuNjYzMjY0NSA0Ny4yNzQ2ODEzLDMzLjI4MTU4NyA0Ny43NDU1NjM2LDMzLjc0NjgxMDQgQzQ4LjcxODMyMDQsMzQuNzA3ODc3MiA1MC4yOTk5MjUsMzQuNzA3ODc3MiA1MS4yNzI2ODE4LDMzLjc0NjgxMDQgQzUyLjI0NDQzODksMzIuNzg2NzMxNCA1Mi4yNDQ0Mzg5LDMxLjIyMzE0NTkgNTEuMjcyNjgxOCwzMC4yNjMwNjY5IEw1MS4yNzI2ODE4LDMwLjI2MzA2NjkgWiBNNTIuNjg2MzI4NCwzNS4xNDM0Njg2IEM1MS44MTA1NDc0LDM2LjAwODcyNSA1MC42NTg4MzUzLDM2LjQ0MjM0MDkgNDkuNTA5MTIyNywzNi40NDIzNDA5IEM0OC4zNTk0MTAxLDM2LjQ0MjM0MDkgNDcuMjA3Njk4MSwzNi4wMDg3MjUgNDYuMzMxOTE3LDM1LjE0MzQ2ODYgQzQ1LjQ4MzEyOTIsMzQuMzA1ODY4OCA0NS4wMTUyNDYyLDMzLjE5MDcxNTMgNDUuMDE1MjQ2MiwzMi4wMDQ0NDQ4IEM0NS4wMTUyNDYyLDMwLjgxOTE2MjEgNDUuNDgzMTI5MiwyOS43MDQwMDg2IDQ2LjMzMTkxNywyOC44NjU0MjEgQzQ3LjE4MDcwNDgsMjguMDI2ODMzNSA0OC4zMDk0MjI2LDI3LjU2NTU2MSA0OS41MDkxMjI3LDI3LjU2NTU2MSBDNTAuNzA4ODIyOCwyNy41NjU1NjEgNTEuODM3NTQwNiwyOC4wMjY4MzM1IDUyLjY4NjMyODQsMjguODY2NDA4OCBDNTQuNDM3ODkwNSwzMC41OTU5MzM4IDU0LjQzNzg5MDUsMzMuNDEyOTU1OCA1Mi42ODYzMjg0LDM1LjE0MzQ2ODYgTDUyLjY4NjMyODQsMzUuMTQzNDY4NiBaIE0xNi4yNTQ0MzY0LDMwLjI3OTg1ODQgQzE1Ljc4NDU1MzksMjkuODE0NjM0OSAxNS4xNTc3MTA2LDI5LjU1ODgxMTQgMTQuNDkxODc3LDI5LjU1ODgxMTQgQzEzLjgyNTA0MzcsMjkuNTU4ODExNCAxMy4xOTkyMDAyLDI5LjgxNDYzNDkgMTIuNzI3MzE4MiwzMC4yNzk4NTg0IEMxMS43NTU1NjExLDMxLjI0MDkyNTIgMTEuNzU1NTYxMSwzMi44MDM1MjI5IDEyLjcyNzMxODIsMzMuNzY0NTg5NyBDMTMuNjY5MDgyNywzNC42OTQwNDg5IDE1LjMxMjY3MTgsMzQuNjk1MDM2NiAxNi4yNTQ0MzY0LDMzLjc2NDU4OTcgQzE3LjIyNjE5MzUsMzIuODAzNTIyOSAxNy4yMjYxOTM1LDMxLjI0MDkyNTIgMTYuMjU0NDM2NCwzMC4yNzk4NTg0IEwxNi4yNTQ0MzY0LDMwLjI3OTg1ODQgWiBNMTcuNjY4MDgzLDM1LjE2MTI0NzggQzE2LjgyMDI5NDksMzUuOTk5ODM1NCAxNS42OTE1NzcxLDM2LjQ2MTEwNzkgMTQuNDkxODc3LDM2LjQ2MTEwNzkgQzEzLjI5MDE3NzUsMzYuNDYxMTA3OSAxMi4xNjI0NTk0LDM1Ljk5OTgzNTQgMTEuMzEzNjcxNiwzNS4xNjEyNDc4IEM5LjU2MjEwOTQ3LDMzLjQzMDczNSA5LjU2MjEwOTQ3LDMwLjYxNDcwMDggMTEuMzEzNjcxNiwyOC44ODMyMDAzIEMxMi4xNjI0NTk0LDI4LjA0NDYxMjcgMTMuMjkwMTc3NSwyNy41ODMzNDAyIDE0LjQ5MTg3NywyNy41ODMzNDAyIEMxNS42OTE1NzcxLDI3LjU4MzM0MDIgMTYuODIwMjk0OSwyOC4wNDQ2MTI3IDE3LjY2ODA4MywyOC44ODMyMDAzIEMxOS40MTk2NDUxLDMwLjYxNDcwMDggMTkuNDE5NjQ1MSwzMy40MzA3MzUgMTcuNjY4MDgzLDM1LjE2MTI0NzggTDE3LjY2ODA4MywzNS4xNjEyNDc4IFogTTQzLjQzMDY0MjMsNDMuMzM1NzQ3OCBDMzcuMTAyMjI0NCw0OS41ODkxMDIgMjYuODAzNzk5MSw0OS41ODkxMDIgMjAuNDc1MzgxMiw0My4zMzU3NDc4IEMxOC44NDA3ODk4LDQxLjcyMTc4NzggMTcuODI0MDQ0LDQwLjA2MTQwNDIgMTYuOTYyMjU5NCwzNy42MDM5MTggTDE1LjA3MjczMTgsMzguMjUwODg0OCBDMTYuMDQwNDg5OSw0MS4wMTI1OTM2IDE3LjE5NzIwMDcsNDIuODkxMjY2OCAxOS4wNjE3MzQ2LDQ0LjczMjQwNiBDMjIuNjE1ODQ2LDQ4LjI0NDc5MzggMjcuMjgzNjc5MSw1MCAzMS45NTI1MTE5LDUwIEMzNi42MjEzNDQ3LDUwIDQxLjI5MDE3NzUsNDguMjQ0NzkzOCA0NC44NDQyODg5LDQ0LjczMjQwNiBDNDYuODMyNzkxOCw0Mi43Njc3OTk4IDQ4LjA2MzQ4NDEsNDAuODI3ODg3MSA0OC45NTUyNjEyLDM4LjI0NjkzMzkgTDQ3LjA2MzczNDEsMzcuNjA3ODY5IEM0Ni4yNzU5MzEsMzkuODg1NTg3MyA0NS4xOTAyMDI0LDQxLjU5ODMyMDggNDMuNDMwNjQyMyw0My4zMzU3NDc4IEw0My40MzA2NDIzLDQzLjMzNTc0NzggWiBNMTYuOTYxMjU5NywyNi4zOTkwNDUyIEwxNS4wNzM3MzE2LDI1Ljc1MDEwMjkgQzE2LjAzMzQ5MTYsMjMuMDIxOTc3MSAxNy4yMjcxOTMyLDIxLjA4MzA1MjEgMTkuMDY2NzMzMywxOS4yNjU2MTg2IEMyNi4xNzE5NTcsMTIuMjQ0NzkzOCAzNy43MzQwNjY1LDEyLjI0NDc5MzggNDQuODM5MjkwMiwxOS4yNjU2MTg2IEM0Ni43ODE4MDQ1LDIxLjE4NDc4ODkgNDguMDUwNDg3NCwyMy4xODQ5NTM1IDQ4Ljk1MzI2MTcsMjUuNzUwMTAyOSBMNDcuMDY1NzMzNiwyNi4zOTkwNDUyIEM0Ni4yNTU5MzYsMjQuMDk4NjA4OSA0NS4xNjcyMDgyLDIyLjM4MjkxMjIgNDMuNDI1NjQzNiwyMC42NjIyNzY3IEMzNy4wOTkyMjUyLDE0LjQxMjg3MzUgMjYuODA2Nzk4MywxNC40MTI4NzM1IDIwLjQ4MDM3OTksMjAuNjYyMjc2NyBDMTguODQ2Nzg4MywyMi4yNzYyMzY3IDE3LjgyNzA0MzIsMjMuOTM4NTk1OCAxNi45NjEyNTk3LDI2LjM5OTA0NTIgTDE2Ljk2MTI1OTcsMjYuMzk5MDQ1MiBaIiBpZD0iQVdTLVNpbXBsZS1RdWV1ZS1TZXJ2aWNlX0ljb25fNDhfU3F1aWQiIGZpbGw9IiNGRkZGRkYiPjwvcGF0aD4KICAgIDwvZz4KPC9zdmc+"><span>Amazon Simple Queue Service<code>aws-sqs</code></span></li>
+    </ul></details>
+    <div class="controls" hidden>
+      <div class="filters" aria-label="Diagram categories" role="group">
+        <button type="button" data-filter="" aria-pressed="true">All diagrams</button>
+        <button type="button" data-filter="C4" aria-pressed="false">C4</button>
+        <button type="button" data-filter="System design" aria-pressed="false">System design</button>
+        <button type="button" data-filter="Process and data" aria-pressed="false">Process and data</button>
+      </div>
+      <label class="search">Search <input type="search" id="query" placeholder="e.g. deployment"></label>
+    </div>
+    <p id="matches" role="status"></p>
+    <div class="grid">
+<article class="card" data-group="C4">
+  <a class="preview" href="c4_context.png" data-title="System context" aria-label="Enlarge System context">
+    <img src="c4_context.png" alt="System context example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">C4</p><h2>System context</h2><p>One software system, its users and direct dependencies.</p>
+    <nav aria-label="System context downloads"><a href="c4_context.png" download>PNG</a><a href="c4_context.pdf" download>PDF</a><a href="c4_context.svg" download>SVG</a><a href="c4_context.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="C4">
+  <a class="preview" href="c4_containers.png" data-title="Container diagram" aria-label="Enlarge Container diagram">
+    <img src="c4_containers.png" alt="Container diagram example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">C4</p><h2>Container diagram</h2><p>The applications and data store inside Parcel Desk.</p>
+    <nav aria-label="Container diagram downloads"><a href="c4_containers.png" download>PNG</a><a href="c4_containers.pdf" download>PDF</a><a href="c4_containers.svg" download>SVG</a><a href="c4_containers.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="C4">
+  <a class="preview" href="c4_components.png" data-title="Component diagram" aria-label="Enlarge Component diagram">
+    <img src="c4_components.png" alt="Component diagram example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">C4</p><h2>Component diagram</h2><p>Responsibilities inside the Dispatch API container.</p>
+    <nav aria-label="Component diagram downloads"><a href="c4_components.png" download>PNG</a><a href="c4_components.pdf" download>PDF</a><a href="c4_components.svg" download>SVG</a><a href="c4_components.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="C4">
+  <a class="preview" href="c4_code.png" data-title="Code diagram" aria-label="Enlarge Code diagram">
+    <img src="c4_code.png" alt="Code diagram example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">C4</p><h2>Code diagram</h2><p>Selected classes and interfaces inside Booking Service.</p>
+    <nav aria-label="Code diagram downloads"><a href="c4_code.png" download>PNG</a><a href="c4_code.pdf" download>PDF</a><a href="c4_code.svg" download>SVG</a><a href="c4_code.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="C4">
+  <a class="preview" href="c4_landscape.png" data-title="System landscape" aria-label="Enlarge System landscape">
+    <img src="c4_landscape.png" alt="System landscape example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">C4</p><h2>System landscape</h2><p>The systems and people across Fulfilment Operations.</p>
+    <nav aria-label="System landscape downloads"><a href="c4_landscape.png" download>PNG</a><a href="c4_landscape.pdf" download>PDF</a><a href="c4_landscape.svg" download>SVG</a><a href="c4_landscape.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="C4">
+  <a class="preview" href="c4_dynamic.png" data-title="Dynamic · Collaboration" aria-label="Enlarge Dynamic · Collaboration">
+    <img src="c4_dynamic.png" alt="Dynamic · Collaboration example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">C4</p><h2>Dynamic · Collaboration</h2><p>Numbered interactions for one pickup booking.</p>
+    <nav aria-label="Dynamic · Collaboration downloads"><a href="c4_dynamic.png" download>PNG</a><a href="c4_dynamic.pdf" download>PDF</a><a href="c4_dynamic.svg" download>SVG</a><a href="c4_dynamic.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="C4">
+  <a class="preview" href="c4_dynamic_sequence.png" data-title="Dynamic · Sequence" aria-label="Enlarge Dynamic · Sequence">
+    <img src="c4_dynamic_sequence.png" alt="Dynamic · Sequence example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">C4</p><h2>Dynamic · Sequence</h2><p>The same booking scenario on participant lifelines.</p>
+    <nav aria-label="Dynamic · Sequence downloads"><a href="c4_dynamic_sequence.png" download>PNG</a><a href="c4_dynamic_sequence.pdf" download>PDF</a></nav>
+  </div>
+</article>
+<article class="card" data-group="C4">
+  <a class="preview" href="c4_deployment.png" data-title="Deployment diagram" aria-label="Enlarge Deployment diagram">
+    <img src="c4_deployment.png" alt="Deployment diagram example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">C4</p><h2>Deployment diagram</h2><p>Container instances and Amazon Web Services infrastructure in production.</p>
+    <nav aria-label="Deployment diagram downloads"><a href="c4_deployment.png" download>PNG</a><a href="c4_deployment.pdf" download>PDF</a><a href="c4_deployment.svg" download>SVG</a><a href="c4_deployment.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="System design">
+  <a class="preview" href="node_shapes.png" data-title="Node shapes" aria-label="Enlarge Node shapes">
+    <img src="node_shapes.png" alt="Node shapes example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">System design</p><h2>Node shapes</h2><p>A visual key for resources, decisions and terminal states.</p>
+    <nav aria-label="Node shapes downloads"><a href="node_shapes.png" download>PNG</a><a href="node_shapes.pdf" download>PDF</a><a href="node_shapes.svg" download>SVG</a><a href="node_shapes.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="System design">
+  <a class="preview" href="layered_architecture.png" data-title="Architecture and trust zones" aria-label="Enlarge Architecture and trust zones">
+    <img src="layered_architecture.png" alt="Architecture and trust zones example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">System design</p><h2>Architecture and trust zones</h2><p>Public, private and provider boundaries.</p>
+    <nav aria-label="Architecture and trust zones downloads"><a href="layered_architecture.png" download>PNG</a><a href="layered_architecture.pdf" download>PDF</a><a href="layered_architecture.svg" download>SVG</a><a href="layered_architecture.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="System design">
+  <a class="preview" href="component_view.png" data-title="Service modules" aria-label="Enlarge Service modules">
+    <img src="component_view.png" alt="Service modules example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">System design</p><h2>Service modules</h2><p>Modules grouped by service and request path.</p>
+    <nav aria-label="Service modules downloads"><a href="component_view.png" download>PNG</a><a href="component_view.pdf" download>PDF</a><a href="component_view.svg" download>SVG</a><a href="component_view.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="System design">
+  <a class="preview" href="deployment.png" data-title="Infrastructure and network topology" aria-label="Enlarge Infrastructure and network topology">
+    <img src="deployment.png" alt="Infrastructure and network topology example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">System design</p><h2>Infrastructure and network topology</h2><p>Subnets, hosts and their runtime specifications.</p>
+    <nav aria-label="Infrastructure and network topology downloads"><a href="deployment.png" download>PNG</a><a href="deployment.pdf" download>PDF</a><a href="deployment.svg" download>SVG</a><a href="deployment.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="System design">
+  <a class="preview" href="security_bands.png" data-title="Defence in depth" aria-label="Enlarge Defence in depth">
+    <img src="security_bands.png" alt="Defence in depth example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">System design</p><h2>Defence in depth</h2><p>Controls grouped by protection layer.</p>
+    <nav aria-label="Defence in depth downloads"><a href="security_bands.png" download>PNG</a><a href="security_bands.pdf" download>PDF</a><a href="security_bands.svg" download>SVG</a><a href="security_bands.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="System design">
+  <a class="preview" href="layer_ladder.png" data-title="Layered checks" aria-label="Enlarge Layered checks">
+    <img src="layer_ladder.png" alt="Layered checks example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">System design</p><h2>Layered checks</h2><p>Request validation and failure outcomes.</p>
+    <nav aria-label="Layered checks downloads"><a href="layer_ladder.png" download>PNG</a><a href="layer_ladder.pdf" download>PDF</a><a href="layer_ladder.svg" download>SVG</a><a href="layer_ladder.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="Process and data">
+  <a class="preview" href="decision_flow.png" data-title="Decision flowchart" aria-label="Enlarge Decision flowchart">
+    <img src="decision_flow.png" alt="Decision flowchart example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">Process and data</p><h2>Decision flowchart</h2><p>A decision path and its failure branches.</p>
+    <nav aria-label="Decision flowchart downloads"><a href="decision_flow.png" download>PNG</a><a href="decision_flow.pdf" download>PDF</a><a href="decision_flow.svg" download>SVG</a><a href="decision_flow.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="Process and data">
+  <a class="preview" href="state_machine.png" data-title="State machine" aria-label="Enlarge State machine">
+    <img src="state_machine.png" alt="State machine example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">Process and data</p><h2>State machine</h2><p>An order lifecycle and its transitions.</p>
+    <nav aria-label="State machine downloads"><a href="state_machine.png" download>PNG</a><a href="state_machine.pdf" download>PDF</a><a href="state_machine.svg" download>SVG</a><a href="state_machine.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="Process and data">
+  <a class="preview" href="erd.png" data-title="Entity relationship diagram" aria-label="Enlarge Entity relationship diagram">
+    <img src="erd.png" alt="Entity relationship diagram example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">Process and data</p><h2>Entity relationship diagram</h2><p>Relational entities and cardinalities.</p>
+    <nav aria-label="Entity relationship diagram downloads"><a href="erd.png" download>PNG</a><a href="erd.pdf" download>PDF</a><a href="erd.svg" download>SVG</a><a href="erd.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="Process and data">
+  <a class="preview" href="sequence.png" data-title="Sequence diagram" aria-label="Enlarge Sequence diagram">
+    <img src="sequence.png" alt="Sequence diagram example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">Process and data</p><h2>Sequence diagram</h2><p>Request and response messages in a checkout.</p>
+    <nav aria-label="Sequence diagram downloads"><a href="sequence.png" download>PNG</a><a href="sequence.pdf" download>PDF</a></nav>
+  </div>
+</article>
+<article class="card" data-group="Process and data">
+  <a class="preview" href="timeline.png" data-title="Delivery timeline" aria-label="Enlarge Delivery timeline">
+    <img src="timeline.png" alt="Delivery timeline example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">Process and data</p><h2>Delivery timeline</h2><p>Delivery windows, tracks and milestones.</p>
+    <nav aria-label="Delivery timeline downloads"><a href="timeline.png" download>PNG</a><a href="timeline.pdf" download>PDF</a><a href="timeline.svg" download>SVG</a><a href="timeline.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="Process and data">
+  <a class="preview" href="data_flow.png" data-title="Data flow" aria-label="Enlarge Data flow">
+    <img src="data_flow.png" alt="Data flow example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">Process and data</p><h2>Data flow</h2><p>Actors, processes, stores and the data moving between them.</p>
+    <nav aria-label="Data flow downloads"><a href="data_flow.png" download>PNG</a><a href="data_flow.pdf" download>PDF</a><a href="data_flow.svg" download>SVG</a><a href="data_flow.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="Process and data">
+  <a class="preview" href="data_residency.png" data-title="Data residency" aria-label="Enlarge Data residency">
+    <img src="data_residency.png" alt="Data residency example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">Process and data</p><h2>Data residency</h2><p>Sensitive and anonymous data across regional boundaries.</p>
+    <nav aria-label="Data residency downloads"><a href="data_residency.png" download>PNG</a><a href="data_residency.pdf" download>PDF</a><a href="data_residency.svg" download>SVG</a><a href="data_residency.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+<article class="card" data-group="Process and data">
+  <a class="preview" href="event_pipeline.png" data-title="Event pipeline" aria-label="Enlarge Event pipeline">
+    <img src="event_pipeline.png" alt="Event pipeline example" loading="lazy">
+  </a>
+  <div class="details"><p class="category">Process and data</p><h2>Event pipeline</h2><p>A queue and its downstream transformation stages.</p>
+    <nav aria-label="Event pipeline downloads"><a href="event_pipeline.png" download>PNG</a><a href="event_pipeline.pdf" download>PDF</a><a href="event_pipeline.svg" download>SVG</a><a href="event_pipeline.drawio" download>draw.io</a></nav>
+  </div>
+</article>
+    </div>
+  </main>
+  <dialog aria-labelledby="preview-title">
+    <div class="dialog-header"><h2 id="preview-title"></h2><form method="dialog"><button class="dialog-close">Close</button></form></div>
+    <div class="dialog-content"><img id="large-preview" alt=""></div>
+  </dialog>
+  <script>
+    const cards = [...document.querySelectorAll('.card')];
+    const buttons = [...document.querySelectorAll('[data-filter]')];
+    const query = document.querySelector('#query');
+    const matches = document.querySelector('#matches');
+    const dialog = document.querySelector('dialog');
+    const image = document.querySelector('#large-preview');
+    let filter = '';
+
+    function refresh() {
+      const terms = query.value.trim().toLowerCase();
+      cards.forEach(card => {
+        card.hidden = (filter !== '' && card.dataset.group !== filter) || !card.textContent.toLowerCase().includes(terms);
+      });
+      const count = cards.filter(card => !card.hidden).length;
+      matches.textContent = count === 1 ? '1 diagram' : `${count} diagrams`;
+    }
+
+    buttons.forEach(button => {
+      if (button.dataset.filter && !cards.some(card => card.dataset.group === button.dataset.filter)) button.hidden = true;
+      button.addEventListener('click', () => {
+        filter = button.dataset.filter;
+        buttons.forEach(other => other.setAttribute('aria-pressed', other === button));
+        refresh();
+      });
+    });
+    query.addEventListener('input', refresh);
+    document.querySelector('.controls').hidden = false;
+    refresh();
+
+    document.querySelectorAll('.preview').forEach(preview => preview.addEventListener('click', event => {
+      if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      document.querySelector('#preview-title').textContent = preview.dataset.title;
+      image.alt = `${preview.dataset.title} example`;
+      image.src = preview.href;
+      dialog.showModal();
+    }));
+  </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagram Studio Gallery</title>
+  <style>
+    /* font-face */
+    :root { color-scheme: light; font-family: "Hanken Grotesk", Inter, system-ui, sans-serif; color: #111110; background: #FFFFFF; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #111110; text-underline-offset: 3px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #111110; outline-offset: 3px; }
+    .hero { background: #FFFFFF; color: #111110; border-top: 6px solid #111110; border-bottom: 1px solid #111110; }
+    .wrap { width: min(100% - 48px, 1300px); margin-inline: auto; }
+    .hero .wrap { padding-block: clamp(32px, 6vw, 76px); }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.04; letter-spacing: -.035em; }
+    h1 span { background: linear-gradient(transparent 62%, #FFE600 62%, #FFE600 90%, transparent 90%); }
+    .hero p { margin: 14px 0 0; color: #55554F; max-width: 650px; line-height: 1.55; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; padding-block: 20px 14px; }
+    [hidden] { display: none !important; }
+    .icon-catalog { background: #E4E4E0; border: 0; border-radius: 0; margin-top: 20px; padding: 12px 16px; }
+    .icon-catalog summary { color: #111110; font-size: .92rem; font-weight: 700; cursor: pointer; }
+    .icon-catalog ul { list-style: none; padding: 0; margin-bottom: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+    .icon-catalog li { display: flex; align-items: center; gap: 10px; font-size: .85rem; }
+    .icon-catalog code { display: block; color: #55554F; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filters button, .dialog-close { color: #111110; background: white; border: 1.25px solid #111110; border-radius: 0; padding: 7px 12px; }
+    .filters button[aria-pressed="true"] { background: #111110; border-color: #111110; color: white; }
+    .search { display: flex; align-items: center; gap: 9px; font-size: .875rem; font-weight: 650; }
+    input { padding: 8px 11px; max-width: 100%; min-width: 0; border: 1.25px solid #111110; border-radius: 0; color: #111110; }
+    #matches { margin: 0 0 16px; color: #55554F; font-size: .875rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr)); gap: 18px; padding-bottom: 40px; }
+    .card { display: flex; flex-direction: column; min-width: 0; background: white; border: 1.25px solid #111110; border-radius: 0; overflow: hidden; }
+    .card[hidden] { display: none; }
+    .preview { display: grid; place-items: center; min-width: 0; height: clamp(158px, 18vw, 240px); padding: 10px; background: #E4E4E0; }
+    .preview:focus-visible { outline-offset: -4px; }
+    .preview img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+    .details { display: flex; flex: 1; flex-direction: column; padding: 16px 18px; }
+    .details h2 { margin: 0 0 6px; font-size: 1.19rem; letter-spacing: -.02em; }
+    .details p { margin: 0 0 12px; color: #55554F; font-size: .91rem; line-height: 1.45; }
+    .details .category { margin-bottom: 5px; font-size: .72rem; font-weight: 700; color: #55554F; text-transform: uppercase; letter-spacing: .06em; }
+    .details nav { display: flex; gap: 15px; margin-top: auto; font-size: .85rem; font-weight: 700; }
+    dialog { width: min(1200px, calc(100% - 24px)); max-height: calc(100% - 24px); max-width: none; padding: 0; border: 0; border-radius: 0; color: #111110; }
+    dialog::backdrop { background: #111110c7; }
+    .dialog-header { position: sticky; top: 0; display: flex; gap: 14px; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 10px 16px; background: white; border-bottom: 1px solid #111110; }
+    .dialog-header h2 { margin: 0; font-size: 1.12rem; }
+    .dialog-content { overflow: auto; background: #E4E4E0; }
+    #large-preview { display: block; width: 100%; height: auto; }
+    @media (max-width: 520px) { .wrap { width: calc(100% - 28px); } .search { width: 100%; } .search input { flex: 1; } }
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="wrap">
+    <h1>Diagram Studio <span>Gallery</span></h1>
+    <p>Explore C4 architecture views and document-ready examples for systems, processes and data. Select a preview to enlarge it, or download it as PNG, PDF, theme-aware SVG or an editable draw.io file.</p>
+  </div></header>
+  <main class="wrap">
+    <details class="icon-catalog"><summary>Bundled cloud icons</summary><ul>
+<!-- cloud marks -->
+    </ul></details>
+    <div class="controls" hidden>
+      <div class="filters" aria-label="Diagram categories" role="group">
+        <button type="button" data-filter="" aria-pressed="true">All diagrams</button>
+        <button type="button" data-filter="C4" aria-pressed="false">C4</button>
+        <button type="button" data-filter="System design" aria-pressed="false">System design</button>
+        <button type="button" data-filter="Process and data" aria-pressed="false">Process and data</button>
+      </div>
+      <label class="search">Search <input type="search" id="query" placeholder="e.g. deployment"></label>
+    </div>
+    <p id="matches" role="status"></p>
+    <div class="grid">
+<!-- diagrams -->
+    </div>
+  </main>
+  <dialog aria-labelledby="preview-title">
+    <div class="dialog-header"><h2 id="preview-title"></h2><form method="dialog"><button class="dialog-close">Close</button></form></div>
+    <div class="dialog-content"><img id="large-preview" alt=""></div>
+  </dialog>
+  <script>
+    const cards = [...document.querySelectorAll('.card')];
+    const buttons = [...document.querySelectorAll('[data-filter]')];
+    const query = document.querySelector('#query');
+    const matches = document.querySelector('#matches');
+    const dialog = document.querySelector('dialog');
+    const image = document.querySelector('#large-preview');
+    let filter = '';
+
+    function refresh() {
+      const terms = query.value.trim().toLowerCase();
+      cards.forEach(card => {
+        card.hidden = (filter !== '' && card.dataset.group !== filter) || !card.textContent.toLowerCase().includes(terms);
+      });
+      const count = cards.filter(card => !card.hidden).length;
+      matches.textContent = count === 1 ? '1 diagram' : `${count} diagrams`;
+    }
+
+    buttons.forEach(button => {
+      if (button.dataset.filter && !cards.some(card => card.dataset.group === button.dataset.filter)) button.hidden = true;
+      button.addEventListener('click', () => {
+        filter = button.dataset.filter;
+        buttons.forEach(other => other.setAttribute('aria-pressed', other === button));
+        refresh();
+      });
+    });
+    query.addEventListener('input', refresh);
+    document.querySelector('.controls').hidden = false;
+    refresh();
+
+    document.querySelectorAll('.preview').forEach(preview => preview.addEventListener('click', event => {
+      if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      document.querySelector('#preview-title').textContent = preview.dataset.title;
+      image.alt = `${preview.dataset.title} example`;
+      image.src = preview.href;
+      dialog.showModal();
+    }));
+  </script>
+</body>
+</html>

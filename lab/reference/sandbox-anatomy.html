@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandboxed agent anatomy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical decision note for an engineer securing their own coding harness
+   IDEA an architect's floor plan: trust zones as concrete planes, one safety-yellow door (the git airlock)
+   PICTURE the full anatomy (host, gateway, sandbox, internet) with every crossing labelled; then A vs B drawn side by side
+   COLOUR white / black / concrete #d8d8d4, safety yellow on the airlock only, a hazard red for the escape path; night #1a1a19
+   TYPE Hanken Grotesk 500-700 display and text, JetBrains Mono for commands
+   LAYOUT title across the top, diagram full width beneath; sections below use two columns at 900px+, one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#f1f1ec);--muted:light-dark(#55554f,#b4b4ac);--plane:light-dark(#e4e4e0,#272725);--plane2:light-dark(#cfcfca,#353532);--rule:light-dark(#111110,#f1f1ec);--soft:light-dark(#d8d8d4,#3a3a37);--yellow:#ffe600;--red:light-dark(#c4260f,#ff7357);--code:light-dark(#f2f2ef,#222220)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.plane-band{background:var(--plane)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin:0 0 18px;text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.15;letter-spacing:-.015em;margin:0 0 14px;font-weight:700;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px;font-weight:700}
+p{margin:0 0 14px;max-width:70ch}
+.lede{font-size:clamp(17px,1.6vw,19px);max-width:62ch;margin-bottom:6px}
+.head{display:grid;gap:8px 48px;grid-template-columns:minmax(0,1fr);align-items:end;border-top:6px solid var(--rule);padding-top:22px}
+@media(min-width:1000px){.head{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--soft);padding-bottom:1px}
+.nav a:hover,.nav a:focus-visible{border-color:var(--ink)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figure{margin:0}
+figcaption{font-size:15px;color:var(--muted);margin-top:12px;max-width:80ch}
+.dia{display:block;width:100%;height:auto}
+.dia.main{min-width:1000px}
+.dia.cmp{min-width:500px}
+.dia text{fill:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif}
+.dia .zl{font-size:15px;font-weight:700}
+.dia .zr{font-size:12.5px;fill:var(--muted);text-anchor:end}
+.dia .zs{font-size:12.5px;fill:var(--muted)}
+.dia .t{font-size:14px;font-weight:600;text-anchor:middle}
+.dia .s{font-size:12.5px;fill:var(--muted);text-anchor:middle}
+.dia .l{font-size:13px}
+.dia .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.dia .al{font-size:12.5px;font-weight:500;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.dia .alp{font-size:12.5px;font-weight:500;paint-order:stroke;stroke:var(--plane);stroke-width:4px;stroke-linejoin:round}
+.dia .mid{text-anchor:middle}
+.dia .red{fill:var(--red)}
+.dia .plane{fill:var(--plane)}
+.dia .plane2{fill:var(--plane2)}
+.dia .box{fill:var(--bg);stroke:var(--ink);stroke-width:1.25}
+.dia .ghost{fill:none;stroke:var(--muted);stroke-width:1.25;stroke-dasharray:5 4}
+.dia .frame{fill:none;stroke:var(--ink);stroke-width:1.25;stroke-dasharray:7 5}
+.dia .ln{fill:none;stroke:var(--ink);stroke-width:1.5}
+.dia .dash{stroke-dasharray:5 4}
+.dia .hz{fill:none;stroke:var(--red);stroke-width:1.9;stroke-dasharray:6 4}
+.dia .tape{stroke:var(--yellow);stroke-width:13}
+.dia .door{fill:none;stroke:#111110;stroke-width:2}
+.dia .mk{fill:var(--ink)}
+.dia .mkd{fill:#111110}
+.dia .mkr{fill:var(--red)}
+.dia .x{stroke:var(--red);stroke-width:2.2}
+.cols{display:grid;gap:28px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ol.steps,ul.plain{margin:0;padding-left:1.3em}
+ol.steps li,ul.plain li{margin-bottom:9px;max-width:66ch}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.verdict{border-left:6px solid var(--yellow);padding:4px 0 4px 16px;margin:16px 0 0}
+.verdict.bad{border-color:var(--red)}
+.cmp-grid{display:grid;gap:36px 40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.cmp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cmp-grid h3{font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--soft)}
+thead th{border-bottom:2px solid var(--rule);font-weight:700}
+tbody th{font-weight:700;white-space:nowrap}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px;background:var(--plane2);padding:8px 12px}
+.codehead span{font-weight:600;font-size:15px}
+button{font:inherit;font-size:14px;font-weight:600;background:var(--ink);color:var(--bg);border:0;padding:8px 14px;min-height:36px;cursor:pointer}
+button:hover{opacity:.85}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+pre{margin:0;background:var(--code);padding:16px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto}
+pre .c{color:var(--muted)}
+.facts{display:grid;gap:28px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.facts h3{border-top:4px solid var(--rule);padding-top:10px}
+.facts .open h3{border-color:var(--yellow)}
+.small{font-size:14.5px;color:var(--muted)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--soft)}.stack th,.stack td{border:0;padding:4px 0}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px}.stack td::before{content:attr(data-l);font-weight:600;color:var(--muted)}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <div class="head">
+      <h1>Isolate the workspace, keep the controls outside, and let only commits back in</h1>
+      <div>
+        <p class="lede">You don't have to pick one model. The sandbox should own the files: that's your second model. You should own the rules from outside it: that's your first. Git is the only door between them.</p>
+        <p class="small">Based on OpenShell 0.1.11 and agento11y as installed on this machine, 5 Dec 2026. The facts I checked and the ones I didn't are listed at the end.</p>
+      </div>
+    </div>
+    <nav class="nav scroll" aria-label="Sections">
+      <a href="#anatomy">Anatomy</a><a href="#models">The two models</a><a href="#layers">Who stops what</a><a href="#loop">A working loop</a><a href="#scale">At company scale</a><a href="#facts">Checked and open</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band" id="anatomy" style="padding-top:0">
+  <div class="wrap">
+    <figure>
+      <div class="scroll">
+      <svg class="dia main" viewBox="0 0 1200 600" role="img" aria-label="Anatomy of a coding agent in OpenShell: your repo is copied into an isolated sandbox, the gateway outside holds policy, keys, approvals and logs, egress passes a per-binary proxy, and only commits come back to your repo through a reviewed path.">
+        <defs>
+          <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+          <marker id="m1d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mkd" d="M0,0L10,5L0,10z"/></marker>
+        </defs>
+
+        <!-- Gateway: control plane -->
+        <rect class="plane" x="356" y="20" width="544" height="150"/>
+        <text class="zl" x="372" y="46">OpenShell gateway</text>
+        <text class="zs" x="372" y="65">control plane, runs outside the sandbox</text>
+        <rect class="box" x="372" y="84" width="119" height="64"/><text class="t" x="431.5" y="111">Policy</text><text class="s" x="431.5" y="130">rules you own</text>
+        <rect class="box" x="503" y="84" width="119" height="64"/><text class="t" x="562.5" y="111">Approvals</text><text class="s" x="562.5" y="130">agent asks, you decide</text>
+        <rect class="box" x="634" y="84" width="119" height="64"/><text class="t" x="693.5" y="111">Logs</text><text class="s" x="693.5" y="130">every connection</text>
+        <rect class="box" x="765" y="84" width="119" height="64"/><text class="t" x="824.5" y="111">Providers</text><text class="s" x="824.5" y="130">hold the real keys</text>
+
+        <!-- Host -->
+        <rect class="plane" x="16" y="200" width="240" height="380"/>
+        <text class="zl" x="32" y="224">Your machine</text>
+        <text class="zr" x="240" y="224">trusted</text>
+        <rect class="box" x="32" y="288" width="208" height="56"/><text class="t" x="136" y="311">agento11y receiver</text><text class="s" x="136" y="330">local viewer or Grafana</text>
+        <rect class="box" x="32" y="364" width="208" height="60"/><text class="t" x="136" y="389">Repo on host</text><text class="s" x="136" y="408">main and your branches</text>
+        <rect class="box" x="32" y="444" width="208" height="60"/><text class="t" x="136" y="469">You and your IDE</text><text class="s" x="136" y="488">VS Code, Cursor, terminal</text>
+
+        <!-- Sandbox -->
+        <rect class="plane" x="356" y="200" width="544" height="380"/>
+        <text class="zl" x="372" y="224">Sandbox</text>
+        <text class="zr" x="884" y="224">untrusted</text>
+        <rect class="frame" x="372" y="234" width="512" height="330"/>
+        <text class="zs" x="388" y="554">Supervisor: Landlock file rules, seccomp, process limits</text>
+        <rect class="plane2" x="388" y="252" width="312" height="276"/>
+        <text class="l" x="404" y="274" style="font-weight:700">Workload container (your image)</text>
+        <rect class="box" x="404" y="288" width="132" height="56"/><text class="t" x="470" y="311">agento11y hooks</text><text class="s" x="470" y="330">guards, traces</text>
+        <rect class="box" x="552" y="288" width="132" height="56"/><text class="t" x="618" y="311">Codex</text><text class="s" x="618" y="330">agent loop</text>
+        <rect class="box" x="404" y="364" width="280" height="60"/><text class="t" x="544" y="389">Workspace copy</text><text class="s" x="544" y="408">kept on stop, gone on delete</text>
+        <rect class="box" x="404" y="444" width="280" height="60"/><text class="t" x="544" y="469">Toolchain and shell</text><text class="s" x="544" y="488">compilers, tests, linters</text>
+        <rect class="box" x="720" y="252" width="148" height="276"/>
+        <text class="t" x="794" y="372">Egress proxy</text><text class="s" x="794" y="392">allow list</text><text class="s" x="794" y="410">per binary</text>
+        <line class="ln" x1="684" y1="316" x2="717" y2="316" marker-end="url(#m1)"/>
+
+        <!-- Internet -->
+        <rect class="plane" x="980" y="200" width="204" height="380"/>
+        <text class="zl" x="996" y="224">Internet</text>
+        <rect class="box" x="996" y="272" width="172" height="48"/><text class="t" x="1082" y="292">Model API</text><text class="s" x="1082" y="310">OpenAI endpoint</text>
+        <rect class="box" x="996" y="340" width="172" height="48"/><text class="t" x="1082" y="360">Package registries</text><text class="s" x="1082" y="378">npm, PyPI, crates</text>
+        <rect class="box" x="996" y="408" width="172" height="48"/><text class="t" x="1082" y="428">Git host</text><text class="s" x="1082" y="446">GitHub, Azure DevOps</text>
+        <rect class="ghost" x="996" y="480" width="172" height="48"/><text class="t" x="1082" y="500">Everything else</text><text class="s" x="1082" y="518">no rule, no route</text>
+
+        <!-- Gateway to sandbox -->
+        <line class="ln" x1="470" y1="148" x2="470" y2="231" marker-end="url(#m1)"/><text class="al" x="478" y="194">enforces</text>
+        <line class="ln" x1="560" y1="252" x2="560" y2="151" marker-end="url(#m1)"/><text class="al" x="568" y="194">asks for access</text>
+        <line class="ln" x1="690" y1="234" x2="690" y2="151" marker-end="url(#m1)"/><text class="al" x="698" y="194">reports</text>
+        <line class="ln" x1="800" y1="148" x2="800" y2="249" marker-end="url(#m1)"/><text class="al" x="808" y="194">injects keys</text>
+
+        <!-- Host and sandbox crossings -->
+        <line class="ln" x1="404" y1="316" x2="243" y2="316" marker-end="url(#m1)"/><text class="al mid" x="306" y="308">telemetry</text>
+        <line class="ln" x1="240" y1="382" x2="401" y2="382" marker-end="url(#m1)"/><text class="al mid" x="306" y="375">upload</text>
+        <line class="tape" x1="404" y1="408" x2="244" y2="408"/>
+        <line class="door" x1="404" y1="408" x2="244" y2="408" marker-end="url(#m1d)"/>
+        <text class="al mid" x="306" y="436" style="font-weight:700">commits only</text>
+        <line class="ln" x1="240" y1="474" x2="401" y2="474" marker-end="url(#m1)"/><text class="al mid" x="306" y="466">SSH, editor</text>
+
+        <!-- Proxy to internet -->
+        <line class="ln" x1="868" y1="296" x2="993" y2="296" marker-end="url(#m1)"/><text class="al mid" x="940" y="288">allowed</text>
+        <line class="ln" x1="868" y1="364" x2="993" y2="364" marker-end="url(#m1)"/><text class="al mid" x="940" y="356">allowed</text>
+        <line class="ln dash" x1="868" y1="432" x2="993" y2="432" marker-end="url(#m1)"/><text class="al mid" x="940" y="424">optional</text>
+        <line class="ln" x1="868" y1="504" x2="922" y2="504"/>
+        <line class="x" x1="928" y1="497" x2="942" y2="511"/><line class="x" x1="942" y1="497" x2="928" y2="511"/>
+        <text class="al mid" x="940" y="490">denied</text>
+      </svg>
+      </div>
+      <figcaption>Your repo is copied in once. The agent works on that copy under the supervisor's rules. The gateway keeps policy, keys, approvals and the audit trail where the agent can't reach them. The only thing that comes back into your repo is commits, which you pull and review (the yellow door). Telemetry also leaves through the proxy; I drew it as a straight line to keep the figure readable.</figcaption>
+    </figure>
+
+    <div class="cols" style="margin-top:36px">
+      <div>
+        <h2>What happens when Codex starts inside OpenShell</h2>
+        <ol class="steps">
+          <li>The gateway, a daemon on your machine, starts a container from an image. Podman is the default driver here; Docker, Kubernetes and a VM driver also exist.</li>
+          <li>A supervisor wraps that container. Landlock limits which paths can be read or written, seccomp limits system calls, and every outbound connection goes through a proxy that checks it against an allow list for each binary.</li>
+          <li>Your repo is copied in with <code>--upload</code>, skipping anything in <code>.gitignore</code>, so <code>.env</code> files stay behind by default. Nothing on your disk is mounted.</li>
+          <li>API keys stay in gateway <em>providers</em>. Commands in the sandbox don't receive the real values.</li>
+          <li>Codex can do whatever it likes to its copy. None of it touches your machine until you choose to bring commits back.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>What "seamless" should mean</h2>
+        <ul class="plain">
+          <li><strong>You go in.</strong> <code>openshell sandbox connect</code> gives you a shell, and <code>--editor vscode</code> or <code>ssh-config</code> opens the live workspace in your IDE through SSH. You see the agent's changes as it makes them, without the sandbox ever writing to your disk.</li>
+          <li><strong>Commits come out.</strong> A git bundle you download, or a <code>git fetch</code> over the SSH alias, puts the agent's work on a branch in your real repo. From there you diff it, test it and merge it.</li>
+          <li><strong>The sandbox never reaches in.</strong> No mount, no shared <code>.git</code>, no path from the sandbox to your home directory. A mount is what makes model A feel seamless, and it's also what makes it unsafe (next section).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band plane-band" id="models">
+  <div class="wrap">
+    <h2>The two models differ in one arrow: what the agent leaves behind</h2>
+    <p>In both models the sandbox limits what the agent can <em>reach</em>. Only model B also controls what it <em>leaves behind</em>. In model A, any file the agent writes is already in your trusted repo, and some of those files run code the next time <em>you</em> do something ordinary.</p>
+    <div class="cmp-grid" style="margin-top:22px">
+      <figure>
+        <h3>A. Repo stays on your host, mounted into the sandbox</h3>
+        <div class="scroll">
+        <svg class="dia cmp" viewBox="0 0 560 400" role="img" aria-label="Model A: the host repo is mounted read-write into the sandbox. Files the agent plants, such as git hooks, .envrc and package scripts, later run on the host with your full rights.">
+          <defs>
+            <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+            <marker id="m2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mkr" d="M0,0L10,5L0,10z"/></marker>
+          </defs>
+          <rect fill="var(--bg)" x="0" y="0" width="560" height="400"/>
+          <rect class="plane" x="12" y="40" width="268" height="348"/><text class="zl" x="28" y="66">Your machine</text>
+          <rect class="plane" x="360" y="40" width="188" height="348"/><text class="zl" x="376" y="66">Sandbox</text>
+          <rect class="box" x="28" y="84" width="236" height="164"/>
+          <text class="l" x="44" y="108" style="font-weight:700">Repo, mounted read-write</text>
+          <text class="mono" x="44" y="134">src/</text><text class="s" x="248" y="134" style="text-anchor:end">the work</text>
+          <text class="mono red" x="44" y="158">.git/hooks, .git/config</text>
+          <text class="mono red" x="44" y="182">.envrc, .vscode/tasks.json</text>
+          <text class="mono red" x="44" y="206">package.json scripts</text>
+          <text class="mono red" x="44" y="230">.env (readable)</text>
+          <rect class="box" x="376" y="120" width="156" height="64"/><text class="t" x="454" y="148">Agent</text><text class="s" x="454" y="167">Codex</text>
+          <line class="ln" x1="373" y1="152" x2="267" y2="152" marker-start="url(#m2)" marker-end="url(#m2)"/>
+          <text class="al mid" x="320" y="143">mount</text>
+          <rect class="box" x="376" y="228" width="156" height="56"/><text class="t" x="454" y="252">Policy gate</text><text class="s" x="454" y="270">network, syscalls</text>
+          <line class="ln" x1="454" y1="184" x2="454" y2="225" marker-end="url(#m2)"/>
+          <line class="ln" x1="454" y1="284" x2="454" y2="343" marker-end="url(#m2)"/>
+          <text class="alp mid" x="454" y="366">internet, filtered</text>
+          <rect class="box" x="28" y="300" width="236" height="76"/>
+          <text class="l" x="44" y="322" style="font-weight:700">Later, you run</text>
+          <text class="mono" x="44" y="344">git commit, npm i, direnv</text>
+          <text class="s" x="44" y="364" style="text-anchor:start">with your full rights</text>
+          <line class="hz" x1="146" y1="250" x2="146" y2="296" marker-end="url(#m2r)"/>
+          <text class="alp red" x="156" y="278" style="font-weight:600">runs outside the sandbox</text>
+        </svg>
+        </div>
+        <p class="verdict bad">The gate faces outward. It filters the network and system calls but can't judge a file write, so a planted hook escapes the sandbox the next time you commit. OpenShell 0.1.11 has no host-mount flag anyway; you'd be working against its design.</p>
+      </figure>
+      <figure>
+        <h3>B. Workspace lives in the sandbox, and only commits come out</h3>
+        <div class="scroll">
+        <svg class="dia cmp" viewBox="0 0 560 400" role="img" aria-label="Model B: the repo is uploaded into the sandbox, the agent edits the copy, and only commits return through a review gate before being merged. Planted hooks and leftovers die with the sandbox.">
+          <defs>
+            <marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0L10,5L0,10z"/></marker>
+            <marker id="m3d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mkd" d="M0,0L10,5L0,10z"/></marker>
+          </defs>
+          <rect fill="var(--bg)" x="0" y="0" width="560" height="400"/>
+          <rect class="plane" x="12" y="40" width="268" height="348"/><text class="zl" x="28" y="66">Your machine</text>
+          <rect class="plane" x="360" y="40" width="188" height="348"/><text class="zl" x="376" y="66">Sandbox</text>
+          <rect class="box" x="28" y="84" width="236" height="56"/><text class="t" x="146" y="108">Repo on host</text><text class="s" x="146" y="127">nothing mounted</text>
+          <rect class="box" x="376" y="84" width="156" height="56"/><text class="t" x="454" y="108">Agent</text><text class="s" x="454" y="127">Codex</text>
+          <rect class="box" x="376" y="200" width="156" height="80"/><text class="t" x="454" y="232">Workspace copy</text><text class="s" x="454" y="251">.git/hooks stay here</text>
+          <rect class="box" x="28" y="200" width="236" height="80"/><text class="t" x="146" y="232">Review gate</text><text class="s" x="146" y="251">diff, tests, CODEOWNERS</text>
+          <polyline class="ln" points="264,112 312,112 312,224 373,224" marker-end="url(#m3)"/>
+          <text class="al mid" x="312" y="104">upload</text>
+          <line class="ln" x1="454" y1="140" x2="454" y2="197" marker-end="url(#m3)"/><text class="alp" x="462" y="174">edits</text>
+          <line class="tape" x1="376" y1="256" x2="268" y2="256"/>
+          <line class="door" x1="376" y1="256" x2="268" y2="256" marker-end="url(#m3d)"/>
+          <text class="al mid" x="320" y="284" style="font-weight:700">commits only</text>
+          <line class="ln" x1="146" y1="200" x2="146" y2="143" marker-end="url(#m3)"/><text class="alp" x="154" y="176">merge</text>
+          <rect class="box" x="28" y="316" width="236" height="60"/><text class="t" x="146" y="341">Your next git commit</text><text class="s" x="146" y="360">runs only what you merged</text>
+          <line class="ln" x1="146" y1="280" x2="146" y2="313" marker-end="url(#m3)"/>
+          <rect class="ghost" x="376" y="316" width="156" height="60"/><text class="t" x="454" y="341">Leftovers</text><text class="s" x="454" y="360">deleted with it</text>
+        </svg>
+        </div>
+        <p class="verdict">Fetching commits never carries <code>.git/hooks</code> or <code>.git/config</code>. Tracked files that run code still travel inside commits, though: <code>.envrc</code>, <code>.vscode/</code>, <code>package.json</code> scripts, <code>Makefile</code>, CI workflows. Have your review flag those paths every time.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="layers">
+  <div class="wrap">
+    <h2>agento11y and OpenShell catch different things, so you need both</h2>
+    <p>Your agento11y guards run as Codex hooks (SessionStart, UserPromptSubmit, PreToolUse, PostToolUse and Stop are registered in your <code>~/.codex/config.toml</code>). They see what the agent <em>meant</em> to do. The sandbox sees what actually happened at the kernel and network level, whatever the intent. Git review covers the one thing neither of them can judge: whether a change is right.</p>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>Layer</th><th>Runs where</th><th>Sees</th><th>Stops</th><th>Can't stop</th></tr></thead>
+      <tbody>
+        <tr><th>agento11y hooks</th><td data-l="Runs where">Inside the agent process, in the sandbox</td><td data-l="Sees">Prompts, tool calls, command text, the session trace</td><td data-l="Stops">A command before it runs, such as <code>rm -rf ~/.ssh</code> or <code>git reset --hard</code></td><td data-l="Can't stop">Whatever a script the agent wrote does once it runs. It also shares the agent's trust domain, so its config must be read-only to the agent.</td></tr>
+        <tr><th>OpenShell supervisor</th><td data-l="Runs where">Kernel rules and the proxy around the container</td><td data-l="Sees">File paths, system calls, every connection and which binary made it</td><td data-l="Stops">Anything outside policy, however it was reached</td><td data-l="Can't stop">A bad change inside the workspace it's allowed to write. It also doesn't know why something happened.</td></tr>
+        <tr><th>Git review</th><td data-l="Runs where">Your host or CI</td><td data-l="Sees">The final diff</td><td data-l="Stops">Bad or planted code reaching main and your machine</td><td data-l="Can't stop">Anything a tired reviewer approves. Flag paths that run code so they always get a second look.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="margin-top:16px">Put together, this gives you three records of one session: agento11y traces (what the agent intended), OpenShell logs (what actually left the sandbox) and git history (what you accepted). Use the sandbox name as a tag in agento11y so all three can be joined.</p>
+  </div>
+</section>
+
+<section class="band plane-band" id="loop">
+  <div class="wrap">
+    <h2>A working loop with the CLI you have</h2>
+    <div class="cols">
+      <div>
+        <div class="codehead"><span>One task, start to finish</span><button type="button" data-copy="cmds">Copy</button></div>
+<pre id="cmds"><span class="c"># 1. One image with Codex, agento11y and your hook config baked in</span>
+podman build -t localhost/codex-sbx:1 -f Containerfile .
+
+<span class="c"># 2. The key lives in the gateway, not in the sandbox</span>
+openshell provider create --name openai --type openai --from-existing
+
+<span class="c"># 3. Copy the repo in (gitignored files are skipped)</span>
+openshell sandbox create --name feat-x \
+  --from localhost/codex-sbx:1 \
+  --policy ./sandbox-policy.yaml \
+  --provider openai \
+  --upload .
+
+<span class="c"># 4. Work inside it, and watch what leaves</span>
+openshell sandbox connect feat-x     <span class="c"># then run: agento11y codex</span>
+openshell logs feat-x
+
+<span class="c"># 5. Bring back commits only</span>
+openshell sandbox exec feat-x -- git bundle create /tmp/agent.bundle main..HEAD
+openshell sandbox download feat-x /tmp/agent.bundle .
+git bundle verify agent.bundle
+git fetch agent.bundle HEAD:agent/feat-x
+git diff main...agent/feat-x
+
+<span class="c"># 6. Throw the environment away</span>
+openshell sandbox delete feat-x</pre>
+        <p class="small" style="margin-top:10px">Every subcommand and flag above is in the 0.1.11 help. Paths and the bundle step depend on two things I couldn't check without a running gateway; see the last section. <code>--upload</code> can't be combined with a trailing command, which is why the agent starts in step 4.</p>
+      </div>
+      <div>
+        <h3>Bake into the image</h3>
+        <ul class="plain">
+          <li>Codex, agento11y and your toolchain, pinned by version.</li>
+          <li><code>hooks.json</code>, <code>guards.toml</code> and the agento11y <code>config.env</code>, owned by root and read-only to the agent user. Mark those paths read-only in the policy too, so the agent can't edit its own guards.</li>
+          <li>No credentials. Don't copy <code>~/.codex/auth.json</code> in; use a provider.</li>
+        </ul>
+        <h3 style="margin-top:22px">Put in the policy</h3>
+        <ul class="plain">
+          <li>Model API reachable only by the <code>codex</code> binary.</li>
+          <li>Package registries reachable only by the package managers.</li>
+          <li>The agento11y endpoint reachable only by <code>agento11y</code>. Whether that's your local receiver on the host or Grafana Cloud, it needs one rule.</li>
+          <li>Everything else denied. Leave <code>--approval-mode manual</code> (the default) so the agent's requests for more access land in your inbox.</li>
+        </ul>
+        <p class="small">To start, run <code>openshell policy get</code> on a throwaway sandbox for the default policy, edit it, and check it with <code>openshell policy lint</code>. Network rules can be changed on a live sandbox with <code>policy update --add-endpoint</code>, <code>--add-allow</code> and <code>--binary</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="scale">
+  <div class="wrap">
+    <h2>At company scale the shape stays the same, but you own the gateway</h2>
+    <div class="cols">
+      <ul class="plain">
+        <li><strong>Images:</strong> a vetted base image for each stack in your registry, used through <code>--from registry/image:tag</code> or <code>sandbox template</code>. Developers stop hand-building environments.</li>
+        <li><strong>Policy:</strong> a gateway-global policy lock (the CLI has <code>policy delete</code> to release one), so individual sandboxes can't loosen the rules. Requests for more access go to the approval inbox.</li>
+        <li><strong>Keys:</strong> providers for each team. Nobody pastes a token into a sandbox.</li>
+      </ul>
+      <ul class="plain">
+        <li><strong>The door:</strong> in a team, the sandbox pushes an <code>agent/*</code> branch using a provider-held token that can't push to main. Branch protection, CI and CODEOWNERS become the review gate. The local bundle flow stays for solo work.</li>
+        <li><strong>Evidence:</strong> agento11y traces, OpenShell logs and git history, joined by sandbox name. That's your audit answer to "what did the agent do, and who approved it?"</li>
+        <li><strong>Compute:</strong> the Kubernetes driver only becomes worth it once sandboxes need to run centrally. Until then, a Podman gateway on each laptop under a shared policy is the simpler choice.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band plane-band" id="facts">
+  <div class="wrap">
+    <h2>What I checked on your machine, and what's still open</h2>
+    <div class="facts">
+      <div>
+        <h3>Checked (CLI help, package docs, local config)</h3>
+        <ul class="plain">
+          <li><code>sandbox create</code> has no host-mount flag. The Podman driver bind-mounts only the gateway CA certificate into containers.</li>
+          <li>Files move with <code>--upload</code> or <code>upload</code> (filtered by <code>.gitignore</code> by default) and with <code>download</code>.</li>
+          <li><code>stop</code> keeps the workspace, and <code>--no-keep</code> deletes the sandbox once the command exits.</li>
+          <li>Providers keep real credential values away from commands in the sandbox.</li>
+          <li>Agent-authored policy proposals go to a draft inbox, and approval is manual by default.</li>
+          <li>Network policy can be updated on a live sandbox, rule by rule and per binary.</li>
+          <li>Compute drivers: Podman (the default here), Docker, Kubernetes and a VM driver.</li>
+          <li><code>openshell status</code> reports that no gateway is configured right now.</li>
+          <li>Codex already runs agento11y hooks on five events, and agento11y is set to local capture with forwarding.</li>
+        </ul>
+      </div>
+      <div class="open">
+        <h3>Open (check before you rely on them)</h3>
+        <ul class="plain">
+          <li>Whether <code>--upload .</code> brings the <code>.git</code> directory along. If it doesn't, run <code>git init</code> and make a baseline commit inside the sandbox before step 5.</li>
+          <li>The sandbox's working directory (the help examples use <code>/workspace</code>). Check it with <code>sandbox exec feat-x -- pwd</code>.</li>
+          <li>The host alias <code>ssh-config</code> prints, which you need for <code>git fetch</code> over SSH instead of a bundle.</li>
+          <li>How the sandbox reaches the agento11y receiver on your host, and which address that egress rule should allow.</li>
+          <li>Whether Codex's ChatGPT sign-in works through an OpenShell provider, or only an API key does.</li>
+          <li>Whether Codex's own Landlock sandbox runs cleanly inside OpenShell's, or whether you should switch it off and rely on the outer one.</li>
+          <li>Whether file and process rules can change on a live sandbox. I've assumed they're fixed when the sandbox is created.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+  const btns = document.querySelectorAll('[data-copy]');
+  btns.forEach(b => b.addEventListener('click', async () => {
+    const el = document.getElementById(b.dataset.copy);
+    if (!el) return;
+    try { await navigator.clipboard.writeText(el.textContent); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Select the text to copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+  }));
+}
+</script>
+</body>
+</html>
